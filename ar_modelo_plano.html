@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Game For Reality</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <link rel="icon" href="data:,">
+  <style>
+    body { 
+      margin: 0; 
+      overflow: hidden; 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #000; 
+      touch-action: none;
+    }
+
+    /* === PANTALLA DE CARGA ESTILIZADA === */
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 1.2rem;
+      transition: opacity 0.5s ease;
+      overflow: hidden;
+      animation: bgMove 8s linear infinite alternate;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .logo-container {
+      text-align: center;
+      animation: fadeIn 2s ease-out forwards;
+      margin-bottom: 30px;
+    }
+
+    .title {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #00eaff;
+      background: linear-gradient(90deg, #00eaff, #00ffc6, #fff 80%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 2.5s linear infinite;
+      font-weight: bold;
+      filter: drop-shadow(0 0 12px #00eaff88);
+    }
+
+    @keyframes shine {
+      0% { background-position: -200px 0; }
+      100% { background-position: 200px 0; }
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: #eee;
+      opacity: 0.9;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .powered {
+      font-size: 0.95rem;
+      color: #00ffc6;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-top: 8px;
+      opacity: 0.8;
+    }
+
+    .spinner {
+      margin: 30px auto 0 auto;
+      width: 60px;
+      height: 60px;
+      border: 6px solid #00eaff33;
+      border-top: 6px solid #00eaff;
+      border-radius: 50%;
+      animation: spin 1.1s linear infinite;
+      box-shadow: 0 0 20px #00eaff55;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    /* === INFO Y STATUS MODERNIZADO === */
+    #info {
+      position: absolute; 
+      top: 15px; 
+      left: 15px; 
+      right: 15px;
+      background: linear-gradient(135deg, rgba(0, 234, 255, 0.15), rgba(89, 85, 221, 0.15));
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(0, 234, 255, 0.3);
+      color: white; 
+      padding: 15px 20px;
+      border-radius: 15px; 
+      text-align: center; 
+      z-index: 100;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0, 234, 255, 0.2);
+    }
+
+    #info h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.2rem;
+      color: #00eaff;
+      text-shadow: 0 0 10px rgba(0, 234, 255, 0.5);
+      letter-spacing: 1px;
+    }
+
+    #info p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+
+    /* === CONTROLES INFERIORES MODERNIZADOS === */
+    #controls {
+      position: absolute; 
+      bottom: 20px; 
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex; 
+      justify-content: center; 
+      gap: 12px; 
+      z-index: 100;
+      flex-wrap: wrap;
+      max-width: 95vw;
+      padding: 0 10px;
+    }
+    
+    .control-btn {
+      padding: 12px 18px; 
+      background: linear-gradient(135deg, rgba(0, 234, 255, 0.2), rgba(89, 85, 221, 0.2));
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(0, 234, 255, 0.3);
+      color: white; 
+      border-radius: 50px; 
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 8px 32px rgba(0, 234, 255, 0.2);
+      min-width: 110px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 13px;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .control-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .control-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 12px 40px rgba(0, 234, 255, 0.4);
+      border-color: rgba(0, 234, 255, 0.6);
+      background: linear-gradient(135deg, rgba(0, 234, 255, 0.3), rgba(89, 85, 221, 0.3));
+    }
+
+    .control-btn:hover::before {
+      left: 100%;
+    }
+    
+    .control-btn:active {
+      transform: translateY(-1px) scale(1.02);
+    }
+    
+    #ar-btn { 
+      background: linear-gradient(135deg, #4CAF50, #2E7D32);
+      border-color: rgba(76, 175, 80, 0.5);
+    }
+    #vr-btn { 
+      background: linear-gradient(135deg, #2196F3, #0D47A1);
+      border-color: rgba(33, 150, 243, 0.5);
+    }
+    #exit-btn { 
+      background: linear-gradient(135deg, #f44336, #B71C1C); 
+      border-color: rgba(244, 67, 54, 0.5);
+      display: none; 
+    }
+    #reset-btn { 
+      background: linear-gradient(135deg, #FF9800, #F57C00);
+      border-color: rgba(255, 152, 0, 0.5);
+    }
+    #auto-rotate-btn { 
+      background: linear-gradient(135deg, #9C27B0, #7B1FA2);
+      border-color: rgba(156, 39, 176, 0.5);
+    }
+    #fullscreen-btn { 
+      background: linear-gradient(135deg, #607D8B, #455A64);
+      border-color: rgba(96, 125, 139, 0.5);
+    }
+    /* === PANEL DE CONTROLES MODERNIZADO === */
+    #model-controls {
+      position: absolute;
+      top: 90px;
+      left: 15px;
+      background: linear-gradient(135deg, rgba(0, 234, 255, 0.1), rgba(89, 85, 221, 0.1));
+      backdrop-filter: blur(20px);
+      border: 2px solid rgba(0, 234, 255, 0.3);
+      color: white;
+      padding: 20px;
+      border-radius: 20px;
+      z-index: 200;
+      font-size: 12px;
+      max-width: 300px;
+      transition: all 0.3s ease;
+      box-shadow: 0 12px 40px rgba(0, 234, 255, 0.15);
+    }
+    
+    .control-group {
+      margin-bottom: 18px;
+    }
+    
+    .control-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #00eaff;
+      text-shadow: 0 0 8px rgba(0, 234, 255, 0.3);
+      font-size: 0.95rem;
+    }
+    
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    
+    .slider {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #333, #444);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+    
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00eaff, #00ffc6);
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(0, 234, 255, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    .slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 25px rgba(0, 234, 255, 0.8);
+    }
+    
+    .slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00eaff, #00ffc6);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 15px rgba(0, 234, 255, 0.6);
+    }
+    
+    .value-display {
+      min-width: 45px;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+      color: #00ffc6;
+      font-weight: bold;
+      background: rgba(0, 234, 255, 0.1);
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 234, 255, 0.3);
+    }
+    
+    .toggle-controls {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: linear-gradient(135deg, rgba(0, 234, 255, 0.2), rgba(89, 85, 221, 0.2));
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(0, 234, 255, 0.3);
+      color: white;
+      padding: 10px 15px;
+      border-radius: 25px;
+      cursor: pointer;
+      z-index: 300;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0, 234, 255, 0.2);
+    }
+    
+    .toggle-controls:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, rgba(0, 234, 255, 0.3), rgba(89, 85, 221, 0.3));
+      box-shadow: 0 12px 40px rgba(0, 234, 255, 0.4);
+    }
+    
+    .instructions {
+      position: absolute;
+      bottom: 100px;
+      left: 15px;
+      right: 15px;
+      background: linear-gradient(135deg, rgba(0, 234, 255, 0.1), rgba(89, 85, 221, 0.1));
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(0, 234, 255, 0.3);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 15px;
+      z-index: 150;
+      font-size: 12px;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0, 234, 255, 0.15);
+      opacity: 0.9;
+    }
+
+    .instructions strong {
+      color: #00eaff;
+      text-shadow: 0 0 8px rgba(0, 234, 255, 0.3);
+    }
+
+    .instructions-minimized {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 234, 255, 0.2), rgba(89, 85, 221, 0.2));
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(0, 234, 255, 0.3);
+      color: #00eaff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      z-index: 150;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0, 234, 255, 0.2);
+    }
+
+    .instructions-minimized:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 40px rgba(0, 234, 255, 0.4);
+    }
+
+    #error-message {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px;
+      background: #B71C1C;
+      color: white;
+      text-align: center;
+      z-index: 2000;
+      font-weight: bold;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* === RESPONSIVIDAD MEJORADA === */
+    @media (max-width: 768px) {
+      #info {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        padding: 12px 15px;
+        font-size: 12px;
+      }
+
+      #info h2 {
+        font-size: 1rem;
+      }
+
+      #info p {
+        font-size: 0.85rem;
+      }
+
+      #model-controls {
+        left: 10px;
+        top: 70px;
+        max-width: calc(100vw - 30px);
+        padding: 15px;
+        font-size: 11px;
+      }
+
+      .control-group {
+        margin-bottom: 12px;
+      }
+
+      .control-group label {
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+      }
+
+      .slider-container {
+        gap: 10px;
+      }
+
+      .value-display {
+        min-width: 40px;
+        font-size: 10px;
+        padding: 3px 6px;
+      }
+
+      .toggle-controls {
+        top: 10px;
+        right: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .instructions {
+        display: none !important;
+      }
+
+      .instructions-minimized {
+        display: flex;
+        bottom: 110px;
+        right: 15px;
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+      }
+
+      #controls {
+        bottom: 15px;
+        gap: 8px;
+        padding: 0 10px;
+      }
+
+      .control-btn {
+        padding: 10px 14px;
+        min-width: 90px;
+        font-size: 12px;
+      }
+
+      .title {
+        font-size: 2rem;
+      }
+
+      .subtitle {
+        font-size: 1rem;
+      }
+
+      .powered {
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #info {
+        padding: 10px 12px;
+      }
+
+      #info h2 {
+        font-size: 0.95rem;
+      }
+
+      #info p {
+        font-size: 0.8rem;
+      }
+
+      .title {
+        font-size: 1.8rem;
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+      }
+
+      .powered {
+        font-size: 0.8rem;
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border-width: 5px;
+      }
+
+      #model-controls {
+        max-width: calc(100vw - 20px);
+        left: 10px;
+        font-size: 10px;
+        padding: 12px;
+      }
+
+      .control-group label {
+        font-size: 0.85rem;
+      }
+
+      .control-btn {
+        padding: 8px 12px;
+        min-width: 80px;
+        font-size: 11px;
+      }
+
+      .instructions-minimized {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+        bottom: 100px;
+      }
+
+      .toggle-controls {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-height: 600px) {
+      .logo-container {
+        margin-bottom: 20px;
+      }
+
+      .title {
+        font-size: 2rem;
+        margin-bottom: 5px;
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+      }
+
+      .powered {
+        margin-top: 5px;
+      }
+
+      .spinner {
+        margin-top: 20px;
+      }
+
+      .instructions {
+        display: none !important;
+      }
+
+      .instructions-minimized {
+        display: flex;
+      }
+
+      #model-controls {
+        top: 60px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+      }
+    }
+
+    /* === ORIENTACIÓN LANDSCAPE EN MÓVILES === */
+    @media (max-height: 500px) and (orientation: landscape) {
+      #loading-screen {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
+        padding: 20px;
+      }
+
+      .logo-container {
+        margin-bottom: 0;
+        margin-right: 30px;
+      }
+
+      .title {
+        font-size: 1.5rem;
+      }
+
+      .subtitle {
+        font-size: 0.8rem;
+      }
+
+      .powered {
+        font-size: 0.7rem;
+      }
+
+      .spinner {
+        margin-top: 0;
+        width: 40px;
+        height: 40px;
+        border-width: 4px;
+      }
+
+      #model-controls {
+        top: 10px;
+        max-height: calc(100vh - 80px);
+        overflow-y: auto;
+      }
+
+      .instructions {
+        display: none !important;
+      }
+
+      .instructions-minimized {
+        display: flex;
+        bottom: 60px;
+      }
+    }
+
+    /* === EFECTOS ESPECIALES === */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .instructions-minimized {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* === MEJORAS DE ACCESIBILIDAD === */
+    @media (prefers-reduced-motion: reduce) {
+      .control-btn, .toggle-controls, .instructions-minimized {
+        animation: none;
+      }
+      
+      .control-btn::before {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="info">
+    <h2 id="mode-title">Visor 3D</h2>
+    <p id="mode-status">Preparando experiencia...</p>
+  </div>
+  
+  <button class="toggle-controls" id="toggle-controls">⚙️ Controles</button>
+  
+  <div id="model-controls" style="display: none;">
+    <div class="control-group">
+      <label>Escala del Modelo</label>
+      <div class="slider-container">
+        <input type="range" class="slider" id="scale-slider" min="0.1" max="2" step="0.1" value="0.5">
+        <span class="value-display" id="scale-value">0.5</span>
+      </div>
+    </div>
+    
+    <div class="control-group">
+      <label>Velocidad de Rotación</label>
+      <div class="slider-container">
+        <input type="range" class="slider" id="rotation-speed-slider" min="0" max="3" step="0.1" value="1">
+        <span class="value-display" id="rotation-speed-value">1.0</span>
+      </div>
+    </div>
+    
+    <div class="control-group">
+      <label>Sensibilidad de Zoom</label>
+      <div class="slider-container">
+        <input type="range" class="slider" id="zoom-speed-slider" min="0.5" max="3" step="0.1" value="1.2">
+        <span class="value-display" id="zoom-speed-value">1.2</span>
+      </div>
+    </div>
+    
+    <div class="control-group">
+      <label>Suavizado</label>
+      <div class="slider-container">
+        <input type="range" class="slider" id="damping-slider" min="0.05" max="0.3" step="0.01" value="0.1">
+        <span class="value-display" id="damping-value">0.10</span>
+      </div>
+    </div>
+    
+    <div class="control-group">
+      <label>Posición Y (Altura)</label>
+      <div class="slider-container">
+        <input type="range" class="slider" id="position-y-slider" min="-2" max="2" step="0.1" value="-0.5">
+        <span class="value-display" id="position-y-value">-0.5</span>
+      </div>
+    </div>
+    
+    <div class="control-group">
+      <label>Rotación Modelo</label>
+      <div class="slider-container">
+        <input type="range" class="slider" id="model-rotation-slider" min="0" max="360" step="1" value="0">
+        <span class="value-display" id="model-rotation-value">0°</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="instructions" id="instructions">
+    <strong>🎮 Controles de Navegación</strong><br>
+    <strong>🖱️ Mouse:</strong> Clic Izq=Rotar | Clic Der=Mover | Rueda=Zoom<br>
+    <strong>⌨️ Teclado:</strong> WASD=Mover Vista | QE=Altura | 1/3=Rotar Modelo<br>
+    <strong>📱 Touch:</strong> 1 Dedo=Rotar | 2 Dedos=Zoom/Mover
+  </div>
+
+  <div class="instructions-minimized" id="instructions-minimized" title="Mostrar controles">
+    💡
+  </div>
+  
+  <!-- Pantalla de carga estilizada -->
+  <div id="loading-screen">
+    <div class="logo-container">
+      <h1 class="title">Game For Gamers</h1>
+      <div class="subtitle">¡Bienvenido a la experiencia AR/VR!</div>
+      <div class="powered">Powered by <strong>Game for Reality</strong></div>
+      <div class="spinner"></div>
+    </div>
+    <p id="loading-text">Inicializando visor 3D...</p>
+  </div>
+  
+  <div id="controls">
+    <button id="reset-btn" class="control-btn">🔄 Reset</button>
+    <button id="auto-rotate-btn" class="control-btn">🔄 Auto</button>
+    <button id="fullscreen-btn" class="control-btn">⛶ Pantalla</button>
+    <button id="ar-btn" class="control-btn">📱 AR</button>
+    <button id="vr-btn" class="control-btn">🥽 VR</button>
+    <button id="exit-btn" class="control-btn">❌ Salir</button>
+  </div>
+
+  <div id="error-message"></div>
+
+  <!-- Three.js y módulos desde CDN estable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/controls/OrbitControls.js"></script>
+  
+  <script>
+    // Configuración mejorada
+    const CONFIG = {
+      modelScale: { ar: 0.2, vr: 0.4, default: 0.5 },
+      rotationSpeed: 0.01,
+      domOverlay: { root: document.body },
+      controls: {
+        rotateSpeed: 1.0,
+        zoomSpeed: 1.2,
+        panSpeed: 0.8,
+        dampingFactor: 0.1,
+        autoRotateSpeed: 2.0,
+        minDistance: 0.5,
+        maxDistance: 15,
+        minPolarAngle: 0,
+        maxPolarAngle: Math.PI,
+        enableKeys: true,
+        keyPanSpeed: 7.0
+      }
+    };
+
+    // Estado de la aplicación
+    const APP = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      model: null,
+      controller: null,
+      currentSession: null,
+      currentMode: '3d',
+      isSessionActive: false,
+      arSupported: false,
+      vrSupported: false,
+      controls: null,
+      autoRotate: false,
+      initialCameraPosition: { x: 0, y: 1.6, z: 3 },
+      initialModelScale: 0.5,
+      modelBoundingBox: null,
+      isFullscreen: false
+    };
+
+    // Elementos del DOM
+    const UI = {
+      loading: document.getElementById('loading-screen'),
+      loadingText: document.getElementById('loading-text'),
+      modeTitle: document.getElementById('mode-title'),
+      modeStatus: document.getElementById('mode-status'),
+      arBtn: document.getElementById('ar-btn'),
+      vrBtn: document.getElementById('vr-btn'),
+      exitBtn: document.getElementById('exit-btn'),
+      errorMessage: document.getElementById('error-message'),
+      resetBtn: document.getElementById('reset-btn'),
+      autoRotateBtn: document.getElementById('auto-rotate-btn'),
+      fullscreenBtn: document.getElementById('fullscreen-btn'),
+      toggleControls: document.getElementById('toggle-controls'),
+      modelControls: document.getElementById('model-controls'),
+      instructions: document.getElementById('instructions'),
+      instructionsMinimized: document.getElementById('instructions-minimized'),
+      scaleSlider: document.getElementById('scale-slider'),
+      scaleValue: document.getElementById('scale-value'),
+      rotationSpeedSlider: document.getElementById('rotation-speed-slider'),
+      rotationSpeedValue: document.getElementById('rotation-speed-value'),
+      zoomSpeedSlider: document.getElementById('zoom-speed-slider'),
+      zoomSpeedValue: document.getElementById('zoom-speed-value'),
+      dampingSlider: document.getElementById('damping-slider'),
+      dampingValue: document.getElementById('damping-value'),
+      positionYSlider: document.getElementById('position-y-slider'),
+      positionYValue: document.getElementById('position-y-value'),
+      modelRotationSlider: document.getElementById('model-rotation-slider'),
+      modelRotationValue: document.getElementById('model-rotation-value')
+    };
+
+    // Funciones de utilidad mejoradas
+    function updateStatus(text) {
+      UI.loadingText.textContent = text;
+      console.log(`[STATUS] ${text}`);
+    }
+
+    function showError(message) {
+      UI.errorMessage.textContent = message;
+      UI.errorMessage.style.display = 'block';
+      setTimeout(() => {
+        UI.errorMessage.style.display = 'none';
+      }, 5000);
+    }
+
+    function updateModeUI() {
+      UI.modeStatus.textContent = APP.isSessionActive ? 
+        `Modo ${APP.currentMode.toUpperCase()} activo` : 
+        'Preparado para iniciar';
+      
+      UI.arBtn.style.display = (APP.arSupported && !APP.isSessionActive) ? 'block' : 'none';
+      UI.vrBtn.style.display = (APP.vrSupported && !APP.isSessionActive) ? 'block' : 'none';
+      UI.exitBtn.style.display = APP.isSessionActive ? 'block' : 'none';
+      
+      // Mostrar/ocultar controles según el modo
+      const show3DControls = !APP.isSessionActive;
+      UI.resetBtn.style.display = show3DControls ? 'block' : 'none';
+      UI.autoRotateBtn.style.display = show3DControls ? 'block' : 'none';
+      UI.fullscreenBtn.style.display = show3DControls ? 'block' : 'none';
+      UI.toggleControls.style.display = show3DControls ? 'block' : 'none';
+      UI.modelControls.style.display = (show3DControls && UI.modelControls.style.display !== 'none') ? 'block' : 'none';
+      
+      // Manejo inteligente de instrucciones
+      const isMobile = window.innerWidth <= 768 || window.innerHeight <= 600;
+      if (show3DControls) {
+        if (isMobile) {
+          UI.instructions.style.display = 'none';
+          UI.instructionsMinimized.style.display = 'flex';
+        } else {
+          UI.instructions.style.display = 'block';
+          UI.instructionsMinimized.style.display = 'none';
+        }
+      } else {
+        UI.instructions.style.display = 'none';
+        UI.instructionsMinimized.style.display = 'none';
+      }
+      
+      UI.modeTitle.textContent = APP.isSessionActive ? 
+        `MODO ${APP.currentMode.toUpperCase()}` : 
+        'VISOR 3D AVANZADO';
+    }
+
+    function toggleInstructions() {
+      const isVisible = UI.instructions.style.display !== 'none';
+      if (isVisible) {
+        UI.instructions.style.display = 'none';
+        UI.instructionsMinimized.style.display = 'flex';
+      } else {
+        UI.instructions.style.display = 'block';
+        UI.instructionsMinimized.style.display = 'none';
+      }
+    }
+
+    async function checkXRSupport() {
+      try {
+        if (!navigator.xr) {
+          showError('WebXR no está soportado en este navegador');
+          return false;
+        }
+        
+        APP.arSupported = await navigator.xr.isSessionSupported('immersive-ar');
+        APP.vrSupported = await navigator.xr.isSessionSupported('immersive-vr');
+        
+        if (!APP.arSupported && !APP.vrSupported) {
+          showError('AR/VR no disponibles en este dispositivo');
+        }
+        
+        return true;
+      } catch (error) {
+        console.error('Error verificando XR:', error);
+        showError('Error verificando compatibilidad XR');
+        return false;
+      }
+    }
+
+    function setupScene() {
+      // Escena
+      APP.scene = new THREE.Scene();
+      APP.scene.background = new THREE.Color(0x333333);
+      
+      // Cámara
+      APP.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      APP.camera.position.set(0, 1.6, 3);
+      
+      // Renderizador
+      APP.renderer = new THREE.WebGLRenderer({ 
+        antialias: true, 
+        alpha: true,
+        powerPreference: "high-performance"
+      });
+      
+      APP.renderer.setSize(window.innerWidth, window.innerHeight);
+      APP.renderer.setPixelRatio(window.devicePixelRatio);
+      APP.renderer.xr.enabled = true;
+      document.body.appendChild(APP.renderer.domElement);
+      
+      // Controles para modo 3D - verificar que OrbitControls esté disponible
+      if (typeof THREE.OrbitControls !== 'undefined') {
+        APP.controls = new THREE.OrbitControls(APP.camera, APP.renderer.domElement);
+        
+        // Configuración mejorada de controles para mejor manipulación
+        APP.controls.enableDamping = true;
+        APP.controls.dampingFactor = CONFIG.controls.dampingFactor;
+        APP.controls.screenSpacePanning = true; // Permitir pan en pantalla
+        APP.controls.minDistance = CONFIG.controls.minDistance;
+        APP.controls.maxDistance = CONFIG.controls.maxDistance;
+        
+        // Ángulos más amplios para mejor visualización
+        APP.controls.minPolarAngle = 0; // Permitir vista desde arriba
+        APP.controls.maxPolarAngle = Math.PI; // Permitir vista desde abajo
+        APP.controls.minAzimuthAngle = -Infinity; // Sin límite horizontal
+        APP.controls.maxAzimuthAngle = Infinity; // Sin límite horizontal
+        
+        // Velocidades optimizadas para mejor control
+        APP.controls.rotateSpeed = CONFIG.controls.rotateSpeed;
+        APP.controls.zoomSpeed = CONFIG.controls.zoomSpeed;
+        APP.controls.panSpeed = CONFIG.controls.panSpeed * 2; // Más sensible el pan
+        APP.controls.autoRotateSpeed = CONFIG.controls.autoRotateSpeed;
+        
+        // Habilitar todos los controles
+        APP.controls.enablePan = true;
+        APP.controls.enableZoom = true;
+        APP.controls.enableRotate = true;
+        APP.controls.enableKeys = true;
+        APP.controls.keyPanSpeed = CONFIG.controls.keyPanSpeed;
+        
+        // Configurar teclas mejoradas
+        APP.controls.keys = {
+          LEFT: 'KeyA',   // A - mover izquierda
+          UP: 'KeyW',     // W - mover adelante  
+          RIGHT: 'KeyD',  // D - mover derecha
+          BOTTOM: 'KeyS'  // S - mover atrás
+        };
+        
+        // Configuración mejorada de mouse
+        APP.controls.mouseButtons = {
+          LEFT: THREE.MOUSE.ROTATE,   // Clic izquierdo: rotar
+          MIDDLE: THREE.MOUSE.DOLLY,  // Rueda: zoom
+          RIGHT: THREE.MOUSE.PAN      // Clic derecho: mover
+        };
+        
+        // Configuración mejorada de touch
+        APP.controls.touches = {
+          ONE: THREE.TOUCH.ROTATE,      // 1 dedo: rotar
+          TWO: THREE.TOUCH.DOLLY_PAN    // 2 dedos: zoom y mover
+        };
+        
+        // Configurar el target del modelo dinámicamente
+        APP.controls.target.set(0, 0, 0);
+        
+      } else {
+        console.warn('OrbitControls no está disponible');
+        showError('Controles de cámara no disponibles');
+      }
+      
+      // Iluminación mejorada
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+      APP.scene.add(ambientLight);
+      
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      directionalLight.position.set(0.5, 1, 0.25);
+      directionalLight.castShadow = true;
+      APP.scene.add(directionalLight);
+      
+      // Luz ambiental adicional
+      const hemisphereLight = new THREE.HemisphereLight(0xffffbb, 0x080820, 0.5);
+      APP.scene.add(hemisphereLight);
+      
+      // Manejar redimensionamiento
+      window.addEventListener('resize', onWindowResize, false);
+    }
+    
+    function onWindowResize() {
+      APP.camera.aspect = window.innerWidth / window.innerHeight;
+      APP.camera.updateProjectionMatrix();
+      APP.renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    async function loadModel(url) {
+      return new Promise((resolve, reject) => {
+        updateStatus('Cargando modelo 3D...');
+        
+        const loader = new THREE.GLTFLoader();
+        loader.load(
+          url,
+          (gltf) => {
+            APP.model = gltf.scene;
+            
+            // Calcular tamaño automático
+            const box = new THREE.Box3().setFromObject(APP.model);
+            const size = box.getSize(new THREE.Vector3()).length();
+            const scale = Math.min(1, 1 / size) * CONFIG.modelScale.default;
+            
+            APP.model.scale.set(scale, scale, scale);
+            APP.model.position.y = -0.5;
+            APP.model.name = "main-model";
+            
+            // Centrar modelo
+            const center = new THREE.Vector3();
+            box.getCenter(center);
+            APP.model.position.sub(center);
+            
+            // Asegurar materiales compatibles
+            APP.model.traverse((child) => {
+              if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                if (child.material) {
+                  child.material.side = THREE.FrontSide;
+                }
+              }
+            });
+            
+            APP.scene.add(APP.model);
+            updateStatus('¡Modelo cargado con éxito!');
+            resolve();
+          },
+          (xhr) => {
+            if (xhr.lengthComputable) {
+              const percent = Math.round((xhr.loaded / xhr.total) * 100);
+              updateStatus(`Cargando modelo ${percent}%`);
+            }
+          },
+          (error) => {
+            console.error('Error cargando modelo:', error);
+            reject(new Error(`Error al cargar modelo: ${error.message || error}`));
+          }
+        );
+      });
+    }
+
+    function setupController() {
+      if (!APP.renderer.xr.enabled) return;
+      
+      APP.controller = APP.renderer.xr.getController(0);
+      APP.controller.addEventListener('select', onControllerSelect);
+      APP.scene.add(APP.controller);
+      
+      // Configurar grip del controlador
+      const controllerGrip = APP.renderer.xr.getControllerGrip(0);
+      APP.scene.add(controllerGrip);
+      
+      // Línea de apuntado del controlador
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0, -1)
+      ]);
+      const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xffffff }));
+      line.name = 'controller-line';
+      line.scale.z = 5;
+      APP.controller.add(line);
+    }
+    
+    function onControllerSelect() {
+      if (!APP.model) return;
+      
+      // Clonar modelo
+      const clone = APP.model.clone();
+      clone.scale.set(
+        CONFIG.modelScale[APP.currentMode],
+        CONFIG.modelScale[APP.currentMode],
+        CONFIG.modelScale[APP.currentMode]
+      );
+      
+      // Posicionar frente al usuario
+      APP.controller.getWorldPosition(clone.position);
+      const direction = new THREE.Vector3(0, 0, -1);
+      direction.applyQuaternion(APP.controller.quaternion);
+      clone.position.add(direction.multiplyScalar(0.5));
+      
+      APP.scene.add(clone);
+    }
+
+    async function startSession(mode) {
+      try {
+        if (APP.isSessionActive) return;
+        
+        UI.loading.style.display = 'flex';
+        updateStatus(`Iniciando ${mode.toUpperCase()}...`);
+        
+        // Configuración de sesión mejorada
+        const sessionInit = { 
+          requiredFeatures: mode === 'ar' ? ['hit-test'] : ['local-floor'],
+          optionalFeatures: mode === 'ar' ? ['dom-overlay'] : ['hand-tracking']
+        };
+        
+        // Configurar DOM overlay para AR
+        if (mode === 'ar' && sessionInit.optionalFeatures.includes('dom-overlay')) {
+          sessionInit.domOverlay = { root: document.body };
+        }
+        
+        const session = await navigator.xr.requestSession(`immersive-${mode}`, sessionInit);
+        
+        APP.currentSession = session;
+        APP.currentMode = mode;
+        APP.isSessionActive = true;
+        
+        // Configurar modelo para XR
+        if (APP.model) {
+          const scale = CONFIG.modelScale[mode];
+          APP.model.scale.set(scale, scale, scale);
+          
+          if (mode === 'ar') {
+            APP.model.position.set(0, 0, -1);
+          } else {
+            APP.model.position.set(0, 1, -2);
+          }
+        }
+        
+        // Configurar sesión XR
+        await APP.renderer.xr.setSession(session);
+        setupController();
+        
+        // Deshabilitar controles de órbita en XR
+        if (APP.controls) {
+          APP.controls.enabled = false;
+        }
+        
+        // Manejar fin de sesión
+        session.addEventListener('end', endSession);
+        
+        updateModeUI();
+        UI.loading.style.display = 'none';
+        
+        console.log(`Sesión ${mode.toUpperCase()} iniciada exitosamente`);
+        
+      } catch (error) {
+        console.error(`Error al iniciar ${mode.toUpperCase()}:`, error);
+        showError(`No se pudo iniciar ${mode.toUpperCase()}: ${error.message || error}`);
+        updateStatus(`Error al iniciar ${mode.toUpperCase()}`);
+        endSession();
+      }
+    }
+
+    function endSession() {
+      if (!APP.isSessionActive) return;
+      
+      try {
+        if (APP.currentSession) {
+          APP.currentSession.end();
+        }
+      } catch (e) {
+        console.warn('Error al finalizar sesión:', e);
+      }
+      
+      APP.currentSession = null;
+      APP.isSessionActive = false;
+      APP.currentMode = '3d';
+      
+      // Restaurar modelo para modo 3D
+      if (APP.model) {
+        APP.model.scale.set(
+          CONFIG.modelScale.default,
+          CONFIG.modelScale.default,
+          CONFIG.modelScale.default
+        );
+        APP.model.position.set(0, -0.5, 0);
+      }
+      
+      // Reactivar controles de órbita
+      if (APP.controls) {
+        APP.controls.enabled = true;
+      }
+      
+      // Limpiar clones
+      APP.scene.children.forEach(child => {
+        if (child.name === "main-model") return;
+        if (child.userData && child.userData.isClone) {
+          APP.scene.remove(child);
+        }
+      });
+      
+      updateModeUI();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      // Rotación automática mejorada
+      if (APP.model && !APP.isSessionActive && APP.autoRotate) {
+        APP.model.rotation.y += CONFIG.rotationSpeed;
+      }
+      
+      // Actualizar controles si están activos
+      if (APP.controls && APP.controls.enabled) {
+        APP.controls.update();
+      }
+      
+      APP.renderer.render(APP.scene, APP.camera);
+    }
+
+    // Nuevas funciones de control
+    function resetCamera() {
+      if (!APP.controls) return;
+      
+      APP.camera.position.set(
+        APP.initialCameraPosition.x,
+        APP.initialCameraPosition.y,
+        APP.initialCameraPosition.z
+      );
+      
+      APP.controls.target.set(0, 0, 0);
+      APP.controls.update();
+      
+      if (APP.model) {
+        APP.model.scale.set(
+          APP.initialModelScale,
+          APP.initialModelScale,
+          APP.initialModelScale
+        );
+        APP.model.position.set(0, -0.5, 0);
+        APP.model.rotation.set(0, 0, 0);
+        
+        UI.scaleSlider.value = APP.initialModelScale;
+        UI.scaleValue.textContent = APP.initialModelScale.toFixed(1);
+      }
+      
+      updateStatus('Cámara y modelo reiniciados');
+    }
+
+    function toggleAutoRotate() {
+      APP.autoRotate = !APP.autoRotate;
+      UI.autoRotateBtn.textContent = APP.autoRotate ? '⏸️ Auto' : '🔄 Auto';
+      UI.autoRotateBtn.style.background = APP.autoRotate ? 
+        'linear-gradient(to bottom, #4CAF50, #2E7D32)' : 
+        'linear-gradient(to bottom, #9C27B0, #7B1FA2)';
+      
+      updateStatus(APP.autoRotate ? 'Auto-rotación activada' : 'Auto-rotación desactivada');
+    }
+
+    function toggleFullscreen() {
+      if (!APP.isFullscreen) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    function toggleControlsPanel() {
+      const isVisible = UI.modelControls.style.display !== 'none';
+      UI.modelControls.style.display = isVisible ? 'none' : 'block';
+      UI.toggleControls.textContent = isVisible ? '⚙️ Controles' : '❌ Ocultar';
+    }
+
+    function setupSliders() {
+      // Slider de escala
+      UI.scaleSlider.addEventListener('input', (e) => {
+        const scale = parseFloat(e.target.value);
+        if (APP.model) {
+          APP.model.scale.set(scale, scale, scale);
+        }
+        UI.scaleValue.textContent = scale.toFixed(1);
+      });
+
+      // Slider de velocidad de rotación de la cámara
+      UI.rotationSpeedSlider.addEventListener('input', (e) => {
+        const speed = parseFloat(e.target.value);
+        if (APP.controls) {
+          APP.controls.rotateSpeed = speed;
+        }
+        CONFIG.rotationSpeed = speed * 0.01;
+        UI.rotationSpeedValue.textContent = speed.toFixed(1);
+      });
+
+      // Slider de velocidad de zoom
+      UI.zoomSpeedSlider.addEventListener('input', (e) => {
+        const speed = parseFloat(e.target.value);
+        if (APP.controls) {
+          APP.controls.zoomSpeed = speed;
+        }
+        UI.zoomSpeedValue.textContent = speed.toFixed(1);
+      });
+
+      // Slider de suavizado
+      UI.dampingSlider.addEventListener('input', (e) => {
+        const damping = parseFloat(e.target.value);
+        if (APP.controls) {
+          APP.controls.dampingFactor = damping;
+        }
+        UI.dampingValue.textContent = damping.toFixed(2);
+      });
+
+      // Slider de posición Y (altura del modelo)
+      UI.positionYSlider.addEventListener('input', (e) => {
+        const posY = parseFloat(e.target.value);
+        if (APP.model) {
+          APP.model.position.y = posY;
+          // Actualizar el target de los controles para que siga al modelo
+          APP.controls.target.y = posY;
+        }
+        UI.positionYValue.textContent = posY.toFixed(1);
+      });
+
+      // Slider de rotación del modelo
+      UI.modelRotationSlider.addEventListener('input', (e) => {
+        const rotation = parseFloat(e.target.value);
+        if (APP.model) {
+          APP.model.rotation.y = (rotation * Math.PI) / 180; // Convertir a radianes
+        }
+        UI.modelRotationValue.textContent = rotation + '°';
+      });
+    }
+
+    function setupKeyboardControls() {
+      document.addEventListener('keydown', (event) => {
+        if (APP.isSessionActive) return;
+        
+        const moveSpeed = 0.1;
+        const rotSpeed = 5; // grados
+
+        // Controles básicos de interfaz
+        switch(event.code) {
+          case 'KeyR':
+            resetCamera();
+            break;
+          case 'KeyF':
+            toggleFullscreen();
+            break;
+          case 'KeyT':
+            toggleAutoRotate();
+            break;
+          case 'KeyC':
+            toggleControlsPanel();
+            break;
+          case 'Space':
+            event.preventDefault();
+            // Reset del modelo
+            if (APP.model) {
+              APP.model.position.set(0, 0, 0);
+              APP.model.rotation.set(0, 0, 0);
+              APP.model.scale.set(1, 1, 1);
+              APP.controls.target.set(0, 0, 0);
+              updateSliders();
+            }
+            break;
+          case 'Escape':
+            if (UI.modelControls.style.display !== 'none') {
+              toggleControlsPanel();
+            }
+            break;
+        }
+
+        // Controles de movimiento del modelo (solo si existe)
+        if (!APP.model) return;
+
+        switch(event.key.toLowerCase()) {
+          // Movimiento del modelo (WASD)
+          case 'w':
+            APP.model.position.z -= moveSpeed;
+            break;
+          case 's':
+            APP.model.position.z += moveSpeed;
+            break;
+          case 'a':
+            APP.model.position.x -= moveSpeed;
+            break;
+          case 'd':
+            APP.model.position.x += moveSpeed;
+            break;
+          
+          // Altura del modelo (Q/E)
+          case 'q':
+            const newPosY = Math.max(-5, APP.model.position.y - moveSpeed);
+            APP.model.position.y = newPosY;
+            APP.controls.target.y = newPosY;
+            if (UI.positionYSlider) {
+              UI.positionYSlider.value = newPosY;
+              UI.positionYValue.textContent = newPosY.toFixed(1);
+            }
+            break;
+          case 'e':
+            const newPosYUp = Math.min(5, APP.model.position.y + moveSpeed);
+            APP.model.position.y = newPosYUp;
+            APP.controls.target.y = newPosYUp;
+            if (UI.positionYSlider) {
+              UI.positionYSlider.value = newPosYUp;
+              UI.positionYValue.textContent = newPosYUp.toFixed(1);
+            }
+            break;
+          
+          // Rotación del modelo (solo teclas numéricas 1/3)
+          case '1':
+            const currentRot1 = (APP.model.rotation.y * 180) / Math.PI;
+            const newRot1 = (currentRot1 + rotSpeed) % 360;
+            APP.model.rotation.y = (newRot1 * Math.PI) / 180;
+            if (UI.modelRotationSlider) {
+              UI.modelRotationSlider.value = newRot1;
+              UI.modelRotationValue.textContent = newRot1.toFixed(0) + '°';
+            }
+            break;
+          case '3':
+            const currentRot3 = (APP.model.rotation.y * 180) / Math.PI;
+            const newRot3 = (currentRot3 - rotSpeed + 360) % 360;
+            APP.model.rotation.y = (newRot3 * Math.PI) / 180;
+            if (UI.modelRotationSlider) {
+              UI.modelRotationSlider.value = newRot3;
+              UI.modelRotationValue.textContent = newRot3.toFixed(0) + '°';
+            }
+            break;
+        }
+      });
+    }
+
+    // Función para actualizar los valores de los sliders
+    function updateSliders() {
+      if (APP.model && UI.scaleSlider) {
+        const scale = APP.model.scale.x;
+        UI.scaleSlider.value = scale;
+        UI.scaleValue.textContent = scale.toFixed(1);
+
+        const posY = APP.model.position.y;
+        UI.positionYSlider.value = posY;
+        UI.positionYValue.textContent = posY.toFixed(1);
+
+        const rotY = (APP.model.rotation.y * 180) / Math.PI;
+        UI.modelRotationSlider.value = rotY;
+        UI.modelRotationValue.textContent = rotY.toFixed(0) + '°';
+      }
+    }
+    document.addEventListener('fullscreenchange', () => {
+      APP.isFullscreen = !!document.fullscreenElement;
+      UI.fullscreenBtn.textContent = APP.isFullscreen ? '🗗 Ventana' : '⛶ Pantalla';
+      
+      if (APP.controls) {
+        setTimeout(() => {
+          onWindowResize();
+        }, 100);
+      }
+    });
+
+    async function init() {
+      try {
+        updateStatus('Inicializando visor 3D...');
+        
+        // 1. Configurar escena
+        updateStatus('Configurando escena 3D...');
+        setupScene();
+        
+        // 2. Verificar compatibilidad XR
+        updateStatus('Verificando compatibilidad AR/VR...');
+        const xrSupported = await checkXRSupport();
+        if (!xrSupported) {
+          UI.arBtn.style.display = 'none';
+          UI.vrBtn.style.display = 'none';
+        }
+        
+        // 3. Cargar modelo
+        const modelUrl = new URLSearchParams(window.location.search).get('modelo');
+        if (modelUrl) {
+          try {
+            await loadModel(decodeURIComponent(modelUrl));
+          } catch (error) {
+            showError('Error cargando modelo: ' + error.message);
+            console.error('Error cargando modelo:', error);
+          }
+        } else {
+          showError('No se especificó modelo en la URL');
+          updateStatus('Esperando modelo...');
+        }
+        
+        // 4. Configurar eventos de UI
+        updateStatus('Configurando controles...');
+        UI.arBtn.addEventListener('click', () => startSession('ar'));
+        UI.vrBtn.addEventListener('click', () => startSession('vr'));
+        UI.exitBtn.addEventListener('click', endSession);
+        
+        // Nuevos controles
+        UI.resetBtn.addEventListener('click', resetCamera);
+        UI.autoRotateBtn.addEventListener('click', toggleAutoRotate);
+        UI.fullscreenBtn.addEventListener('click', toggleFullscreen);
+        UI.toggleControls.addEventListener('click', toggleControlsPanel);
+        
+        // Eventos de instrucciones
+        UI.instructionsMinimized.addEventListener('click', toggleInstructions);
+        
+        // Configurar sliders
+        setupSliders();
+        
+        // Eventos de teclado
+        setupKeyboardControls();
+        
+        // Manejar redimensionamiento para UI responsiva
+        window.addEventListener('resize', () => {
+          updateModeUI();
+        });
+        
+        // 5. Iniciar animación
+        updateStatus('Iniciando renderizado...');
+        animate();
+        
+        // 6. Mostrar interfaz después de un tiempo mínimo
+        updateStatus('¡Listo para usar!');
+        setTimeout(() => {
+          hideLoadingScreen();
+        }, 2000); // Tiempo mínimo para mostrar la pantalla de carga
+        
+        updateModeUI();
+        
+      } catch (error) {
+        console.error('Error de inicialización:', error);
+        showError('Error inicial: ' + error.message);
+        updateStatus(`Error: ${error.message}`);
+      }
+    }
+
+    function hideLoadingScreen() {
+      if (UI.loading) {
+        UI.loading.style.opacity = '0';
+        setTimeout(() => {
+          UI.loading.style.display = 'none';
+        }, 500);
+      }
+    }
+
+    // Iniciar aplicación
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

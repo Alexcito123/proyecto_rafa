@@ -1,0 +1,160 @@
+/* Variables de colores y estilos */
+:root {
+    --color-fondo-principal: #121212;
+    --color-fondo-blanco: #fff;
+    --color-acento: #7495dd;  /* Color más vibrante */
+    --color-acento-hover: #5955DD;  /* Color más oscuro al pasar el cursor */
+    --color-texto: #fff;
+    --color-blanco: #fff;
+    --color-link: #5955DD;
+    --color-fondo-bienvenida: linear-gradient(45deg, #5955DD, #3ca0ec); /* Fondo con gradiente */
+    --radio-borde: 12px;
+    --tamano-texto-titulo: 28px;
+    --tamano-texto-subtitulo: 40px;
+    --tamano-texto-bienvenida: 30px;
+    --fuente-gamer: 'Press Start 2P', cursive; /* Fuente de estilo gamer */
+}
+
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-fondo-principal);
+}
+
+/* Contenedor principal */
+.container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    background: var(--color-fondo-blanco);
+    border-radius: 0;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.2);  /* Sombra más prominente */
+    overflow: hidden;
+}
+
+/* Sección de inicio de sesión */
+.login-section {
+    width: 50%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--color-fondo-blanco);
+    border-right: 3px solid #1c8eb8;  /* Borde de separación gamer */
+}
+
+.login-section h2 {
+    font-size: var(--tamano-texto-titulo);
+    margin-bottom: 20px;
+    color: var(--color-texto);
+    font-family: var(--fuente-gamer);  /* Fuente gamer */
+}
+
+.login-section input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #666;
+    border-radius: var(--radio-borde);
+    margin-bottom: 15px;
+    font-size: 16px;
+    background: #ffffff;
+    color: #000000;
+}
+
+.login-section input:focus {
+    border-color: var(--color-acento);
+    outline: none;
+    background: #ededed;
+}
+
+.login-section button {
+    width: 100%;
+    padding: 12px;
+    background: var(--color-acento);
+    color: var(--color-blanco);
+    font-size: 16px;
+    border: none;
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.login-section button:hover {
+    background: var(--color-acento-hover);
+    transform: translateY(-2px);  /* Efecto de elevación */
+}
+
+.login-section a {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+/* Sección de bienvenida */
+.welcome-section {
+    width: 50%;
+    background: var(--color-fondo-bienvenida);
+    color: var(--color-blanco);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.welcome-section h1 {
+    font-size: var(--tamano-texto-subtitulo);
+    margin-bottom: 10px;
+    font-family: var(--fuente-gamer);
+}
+
+.welcome-section .register-button {
+    padding: 12px 20px;
+    font-size: 18px;
+    background: var(--color-blanco);
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+}
+
+.welcome-section .register-button:hover {
+    background: #ddd;
+    transform: translateY(-2px);
+}
+
+/* Imagen del logo */
+.pipe-icon img {
+    width: 200px;
+    height: auto;
+}
+
+/* Responsividad */
+@media (max-width: 780px) {
+    .container {
+        flex-direction: column;
+        width: 100%;
+        height: 100vh;
+    }
+
+    .login-section, .welcome-section {
+        width: 100%;
+        height: 50%;
+        padding: 20px;
+    }
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sofá Moderno - AR con Onirix</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    #ar-button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-top: 10px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    #ar-button:hover {
+      background-color: #45a049;
+    }
+    #ar-message {
+      margin-top: 10px;
+      color: #555;
+    }
+    iframe {
+      width: 100%;
+      max-width: 600px;
+      height: 400px;
+      border: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Sofá Moderno - Ver en AR</h1>
+
+  <div id="ar-container">
+    <button id="ar-button" onclick="window.open('https://player.onirix.com/exp/lNg9vm', '_blank')">✨ Probar en mi espacio</button>
+    <div id="ar-message">Mueve tu dispositivo para posicionar el sofá</div>
+  </div>
+
+  <!-- Vista previa directa (opcional) -->
+  <iframe src="https://player.onirix.com/exp/lNg9vm" allowfullscreen></iframe>
+
+</body>
+</html>

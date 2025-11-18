@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería 3D - Motor Three.js (PROFESIONAL)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #info {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            z-index: 100;
+            max-width: 300px;
+            backdrop-filter: blur(10px);
+        }
+
+        #info h2 {
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        #info div {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .key-indicator {
+            display: inline-block;
+            background: #00ff88;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin: 0 2px;
+            font-size: 12px;
+        }
+
+        #controls {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        #controls h3 {
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        #minimap {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        #crosshair {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        #crosshair::before,
+        #crosshair::after {
+            content: '';
+            position: absolute;
+            background: rgba(0, 255, 136, 0.8);
+        }
+
+        #crosshair::before {
+            width: 2px;
+            height: 20px;
+            left: 9px;
+            top: 0;
+        }
+
+        #crosshair::after {
+            width: 20px;
+            height: 2px;
+            top: 9px;
+            left: 0;
+        }
+
+        #stats {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ff0055;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        #clickPrompt {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 255, 136, 0.9);
+            color: #000;
+            padding: 30px 50px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            z-index: 200;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00ff88;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 300;
+            text-align: center;
+        }
+
+        .loader {
+            border: 4px solid rgba(0, 255, 136, 0.3);
+            border-top: 4px solid #00ff88;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #objectInfo {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #00ff88;
+            z-index: 150;
+            max-width: 500px;
+            display: none;
+        }
+
+        #objectInfo h2 {
+            color: #00ff88;
+            margin-bottom: 15px;
+        }
+
+        #objectInfo button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #00ff88;
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* ========================================
+           CONTROLES TÁCTILES PARA MÓVIL
+           ======================================== */
+        
+        /* Contenedor principal de controles móviles */
+        #mobileControls {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* Joystick Virtual (Izquierda) */
+        #joystickContainer {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            width: 150px;
+            height: 150px;
+            pointer-events: all;
+        }
+
+        #joystickBase {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.2), rgba(0, 255, 136, 0.05));
+            border: 3px solid rgba(0, 255, 136, 0.5);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        #joystickStick {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #00ff88, #00aa55);
+            border: 3px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Botones de Acción (Derecha) */
+        #actionButtons {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 180px;
+            height: 180px;
+            pointer-events: all;
+        }
+
+        .action-btn {
+            position: absolute;
+            width: 65px;
+            height: 65px;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.3), rgba(0, 255, 136, 0.1));
+            border: 3px solid #00ff88;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #00ff88;
+            font-size: 18px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            user-select: none;
+            transition: all 0.1s;
+        }
+
+        .action-btn:active {
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.6), rgba(0, 255, 136, 0.3));
+            transform: scale(0.9);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+        }
+
+        #jumpBtn {
+            top: 0;
+            right: 57.5px;
+        }
+
+        #sprintBtn {
+            bottom: 0;
+            right: 57.5px;
+        }
+
+        #interactBtn {
+            top: 57.5px;
+            right: 0;
+        }
+
+        #crouchBtn {
+            top: 57.5px;
+            left: 0;
+        }
+
+        /* Botón de Mirar (Superior derecha) */
+        #lookArea {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(255, 0, 85, 0.2), rgba(255, 0, 85, 0.05));
+            border: 3px solid rgba(255, 0, 85, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff0055;
+            font-weight: bold;
+            font-size: 12px;
+            pointer-events: all;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.3);
+        }
+
+        /* Indicador de toque activo */
+        .touch-active {
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.6), rgba(0, 255, 136, 0.3)) !important;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.8) !important;
+        }
+
+        /* Botón de Giroscopio */
+        #gyroToggle {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 200, 0, 0.8);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid #ffaa00;
+            font-weight: bold;
+            font-size: 14px;
+            z-index: 100;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 200, 0, 0.5);
+            display: none;
+        }
+
+        #gyroToggle.active {
+            background: rgba(0, 255, 136, 0.8);
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        /* Botón de Realidad Virtual */
+        #vrButton {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 3px solid #a78bfa;
+            font-weight: bold;
+            font-size: 16px;
+            z-index: 100;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(167, 139, 250, 0.6);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #vrButton:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(167, 139, 250, 0.9);
+        }
+
+        #vrButton.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-color: #ff6b9d;
+            box-shadow: 0 0 40px rgba(255, 107, 157, 0.8);
+        }
+
+        #vrInfo {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(102, 126, 234, 0.95);
+            color: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            border: 4px solid #a78bfa;
+            z-index: 200;
+            max-width: 500px;
+            display: none;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 50px rgba(167, 139, 250, 0.8);
+        }
+
+        #vrInfo h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 28px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        #vrInfo p {
+            margin: 15px 0;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        #vrInfo button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #fff;
+            border: none;
+            border-radius: 10px;
+            color: #667eea;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        #vrInfo button:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .vr-icon {
+            font-size: 24px;
+            animation: vrPulse 2s infinite;
+        }
+
+        @keyframes vrPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Ocultar controles de PC en móvil */
+        @media (max-width: 768px) {
+            #controls, #minimap {
+                display: none;
+            }
+
+            #info {
+                font-size: 12px;
+                padding: 10px;
+                max-width: 200px;
+                top: 70px;
+            }
+
+            #stats {
+                font-size: 12px;
+                padding: 10px;
+            }
+
+            #mobileControls {
+                display: block;
+            }
+
+            #clickPrompt {
+                font-size: 16px;
+                padding: 20px 30px;
+            }
+
+            #gyroToggle {
+                display: block;
+            }
+        }
+
+        /* Indicadores de estado */
+        #mobileStatus {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: #00ff88;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid #00ff88;
+            font-size: 12px;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <div>CARGANDO MUNDO 3D...</div>
+        <div class="loader"></div>
+        <div style="font-size: 14px; color: #0ff;" id="loadingStatus">Inicializando Three.js</div>
+        <div style="font-size: 12px; color: #0aa; margin-top: 10px;" id="loadingProgress">0%</div>
+    </div>
+
+    <div id="clickPrompt">
+        🖱️ CLICK PARA JUGAR
+    </div>
+
+    <div id="crosshair"></div>
+
+    <div id="info">
+        <h2>🎮 MODO VIDEOJUEGO</h2>
+        <div>Posición: <span id="posInfo">0, 0, 0</span></div>
+        <div>Velocidad: <span id="speedInfo">0</span></div>
+        <div>Objetos cerca: <span id="nearObjects">0</span></div>
+        <div>Modo: <span style="color: #00ff88;">FPS</span></div>
+    </div>
+
+    <div id="stats">
+        <div style="color: #ff0055; font-weight: bold;">📊 ESTADÍSTICAS</div>
+        <div>FPS: <span id="fps">60</span></div>
+        <div>Objetos: <span id="objCount">0</span></div>
+        <div>Distancia: <span id="distance">0</span> m</div>
+    </div>
+
+    <div id="controls">
+        <h3>🎮 CONTROLES</h3>
+        <div><span class="key-indicator">W A S D</span> - Movimiento</div>
+        <div><span class="key-indicator">MOUSE</span> - Mirar</div>
+        <div><span class="key-indicator">SHIFT</span> - Correr</div>
+        <div><span class="key-indicator">ESPACIO</span> - Saltar</div>
+        <div><span class="key-indicator">E</span> - Interactuar</div>
+        <div><span class="key-indicator">C</span> - Agacharse</div>
+        <div><span class="key-indicator">ESC</span> - Menú</div>
+    </div>
+
+    <canvas id="minimap"></canvas>
+
+    <div id="objectInfo">
+        <h2 id="objTitle">Objeto 3D</h2>
+        <p id="objDesc">Descripción del objeto</p>
+        <button onclick="closeObjectInfo()">Cerrar [ESC]</button>
+    </div>
+
+    <!-- Botón de Giroscopio -->
+    <button id="gyroToggle" onclick="toggleGyroscope()">📱 Activar Giroscopio</button>
+
+    <!-- Botón de Realidad Virtual -->
+    <button id="vrButton" onclick="toggleVRInfo()">
+        <span class="vr-icon">🥽</span>
+        <span>Realidad Virtual</span>
+    </button>
+
+    <!-- Panel Informativo de VR -->
+    <div id="vrInfo">
+        <h2>🥽 Realidad Virtual Activada</h2>
+        <p>📱 <strong>Modo inmersivo:</strong> Explora la tienda en 360°</p>
+        <p>🎮 <strong>Modelos cargados:</strong> Consolas y accesorios gaming</p>
+        <p>✨ <strong>Controles VR:</strong> Usa tu visor o gira tu dispositivo</p>
+        <p>🔄 Los modelos 3D premium ahora están visibles en la tienda</p>
+        <button onclick="closeVRInfo()">Entendido</button>
+    </div>
+
+    <!-- Controles Táctiles para Móvil -->
+    <div id="mobileControls">
+        <!-- Área de Mirar (toda la pantalla) -->
+        <div id="lookArea"></div>
+
+        <!-- Indicador visual -->
+        <div id="lookIndicator">👁️</div>
+
+        <!-- Joystick Virtual -->
+        <div id="joystickContainer">
+            <div id="joystickBase">
+                <div id="joystickStick"></div>
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div id="actionButtons">
+            <div class="action-btn" id="jumpBtn">↑</div>
+            <div class="action-btn" id="sprintBtn">⚡</div>
+            <div class="action-btn" id="interactBtn">E</div>
+            <div class="action-btn" id="crouchBtn">↓</div>
+        </div>
+    </div>
+
+    <!-- Estado Móvil -->
+    <div id="mobileStatus">📱 Modo Táctil Activado</div>
+
+    <!-- Importar Three.js desde CDN -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.164.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * 
+        as THREE from 'three';
+        import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+        import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+
+        // ========================================
+        // CONFIGURACIÓN INICIAL
+        // ========================================
+        let scene, camera, renderer, controls;
+        let moveForward = false, moveBackward = false;
+        let moveLeft = false, moveRight = false;
+        let canJump = false, isRunning = false, isCrouching = false;
+        let velocity = new THREE.Vector3();
+        let direction = new THREE.Vector3();
+        let prevTime = performance.now();
+        let objects = [];
+        let raycaster, intersects;
+        let collisionObjects = []; // Array para objetos con colisión (paredes de la tienda)
+
+        const loader = new GLTFLoader();
+        const objLoader = new OBJLoader();
+        const mtlLoader = new MTLLoader();
+
+        // ========================================
+        // VARIABLES PARA CONTROLES TÁCTILES
+        // ========================================
+        let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        let joystickActive = false;
+        let joystickVector = { x: 0, y: 0 };
+        let lookVector = { x: 0, y: 0 };
+        let touchLookActive = false;
+        let lastTouchLook = { x: 0, y: 0 };
+        
+        // Variables para giroscopio
+        let gyroActive = false;
+        let gyroPermission = false;
+        let initialAlpha = null;
+        let initialBeta = null;
+        let initialGamma = null;
+
+        // Variables para cielo dinámico
+        let currentSkyConfig = {};
+        let directionalLight, ambientLight, hemisphereLight;
+        let stars, sunMoon;
+        
+        // Variables para modo VR
+        let vrMode = false;
+        let vrModels = [];
+
+        // ========================================
+        // INICIALIZAR ESCENA
+        // ========================================
+        function init() {
+            updateLoadingStatus('Creando escena...', 10);
+            
+            // Crear escena
+            scene = new THREE.Scene();
+            
+            updateLoadingStatus('Configurando cámara...', 20);
+
+            // Crear cámara
+            camera = new THREE.PerspectiveCamera(
+                75,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                1000
+            );
+            // Posición inicial DENTRO de la tienda (personalizada)
+            camera.position.set(6.5, 1.8, -3.3); // Posición exacta dentro de la tienda
+            console.log('📍 Jugador inicia dentro de la tienda:', camera.position);
+
+            updateLoadingStatus('Creando renderer...', 30);
+
+            // Crear renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.body.appendChild(renderer.domElement);
+
+            updateLoadingStatus('Configurando controles...', 40);
+
+            // Raycaster para detección
+            raycaster = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0), 0, 10);
+
+            // Controles PointerLock
+            controls = new PointerLockControls(camera, document.body);
+
+            document.getElementById('clickPrompt').addEventListener('click', () => {
+                if (isMobile) {
+                    // En móvil, solo ocultar el prompt y activar controles
+                    document.getElementById('clickPrompt').classList.add('hidden');
+                    // Simular lock para móvil
+                    controls.isLocked = true;
+                } else {
+                    controls.lock();
+                }
+            });
+
+            controls.addEventListener('lock', () => {
+                document.getElementById('clickPrompt').classList.add('hidden');
+            });
+
+            controls.addEventListener('unlock', () => {
+                if (!isMobile) {
+                    document.getElementById('clickPrompt').classList.remove('hidden');
+                }
+            });
+
+            scene.add(controls.getObject());
+
+            updateLoadingStatus('Creando iluminación...', 50);
+
+            // ========================================
+            // ILUMINACIÓN DINÁMICA (se actualiza según hora)
+            // ========================================
+            // Luz ambiental (base)
+            ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+
+            // Luz hemisférica (cielo/suelo)
+            hemisphereLight = new THREE.HemisphereLight(0x87ceeb, 0x8b7355, 0.6);
+            scene.add(hemisphereLight);
+
+            // Luz direccional (sol/luna)
+            directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+            directionalLight.position.set(10, 20, 10);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.camera.far = 50;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+
+            // Luz puntual que sigue al jugador
+            const playerLight = new THREE.PointLight(0x00ff88, 0.8, 10);
+            playerLight.position.copy(camera.position);
+            scene.add(playerLight);
+
+            // Aplicar configuración de cielo según hora del día
+            updateSkyBasedOnTime();
+
+            updateLoadingStatus('Generando terreno...', 60);
+
+            // ========================================
+            // CREAR SUELO (Grid)
+            // ========================================
+            const gridHelper = new THREE.GridHelper(100, 50, 0x00ff88, 0x004400);
+            scene.add(gridHelper);
+
+            // Suelo sólido invisible para colisión
+            const floorGeometry = new THREE.PlaneGeometry(100, 100);
+            const floorMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x222222,
+                roughness: 0.8,
+                metalness: 0.2
+            });
+            const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            updateLoadingStatus('Creando objetos 3D...', 70);
+
+            // ========================================
+            // TIENDA TEMPORALMENTE DESACTIVADA PARA BUSCAR MODELOS
+            // ========================================
+            console.log('🏪 Tienda desactivada temporalmente');
+
+            // ========================================
+            // CARGAR MODELOS 3D PREMIUM (Modelos3D)
+            // ========================================
+            loadVRModels();
+
+            console.log('✨ Escena lista!');
+
+            updateLoadingStatus('Creando cielo...', 85);
+
+            // ========================================
+            // SKYBOX (Estrellas - visibilidad dinámica) - OPTIMIZADO
+            // ========================================
+            const starGeometry = new THREE.BufferGeometry();
+            const starVertices = [];
+            for (let i = 0; i < 5000; i++) { // Reducido de 10000 a 5000 para mejor rendimiento
+                const x = (Math.random() - 0.5) * 2000;
+                const y = Math.random() * 1000; // Solo en la parte superior
+                const z = (Math.random() - 0.5) * 2000;
+                starVertices.push(x, y, z);
+            }
+            starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+            const starMaterial = new THREE.PointsMaterial({ 
+                color: 0xffffff, 
+                size: 1.2,
+                transparent: true,
+                opacity: 0
+            });
+            stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+
+            // ========================================
+            // SOL/LUNA
+            // ========================================
+            const sunMoonGeometry = new THREE.SphereGeometry(5, 32, 32);
+            const sunMoonMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xffff00
+            });
+            sunMoon = new THREE.Mesh(sunMoonGeometry, sunMoonMaterial);
+            sunMoon.position.set(50, 30, -50);
+            scene.add(sunMoon);
+
+            updateLoadingStatus('Configurando eventos...', 90);
+
+            // ========================================
+            // EVENT LISTENERS
+            // ========================================
+            const onKeyDown = (event) => {
+                switch (event.code) {
+                    case 'KeyW': moveForward = true; break;
+                    case 'KeyS': moveBackward = true; break;
+                    case 'KeyA': moveLeft = true; break;
+                    case 'KeyD': moveRight = true; break;
+                    case 'Space': if (canJump) velocity.y += 8; canJump = false; break;
+                    case 'ShiftLeft': isRunning = true; break;
+                    case 'KeyC': isCrouching = !isCrouching; break;
+                    case 'KeyE': checkInteraction(); break;
+                }
+            };
+
+            const onKeyUp = (event) => {
+                switch (event.code) {
+                    case 'KeyW': moveForward = false; break;
+                    case 'KeyS': moveBackward = false; break;
+                    case 'KeyA': moveLeft = false; break;
+                    case 'KeyD': moveRight = false; break;
+                    case 'ShiftLeft': isRunning = false; break;
+                }
+            };
+
+            document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('keyup', onKeyUp);
+
+            window.addEventListener('resize', onWindowResize);
+
+            updateLoadingStatus('Inicializando controles móviles...', 95);
+
+            // ========================================
+            // INICIALIZAR CONTROLES TÁCTILES
+            // ========================================
+            if (isMobile) {
+                initMobileControls();
+                document.getElementById('mobileStatus').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('mobileStatus').style.display = 'none';
+                }, 3000);
+            }
+
+            updateLoadingStatus('¡Listo para jugar!', 100);
+            
+            // Ocultar pantalla de carga con delay corto
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                console.log('✅ Carga completada en', performance.now().toFixed(0), 'ms');
+            }, 500);
+        }
+
+        // ========================================
+        // CARGAR MODELOS VR DESDE MODELOS3D
+        // ========================================
+        function loadVRModels() {
+            console.log('🥽 Cargando modelos VR desde Modelos3D...');
+            
+            const models = [
+                { path: 'Modelos3D/Playstation5.glb', pos: { x: 9.1, y: 1.8, z: -7.1 }, scale: 0.5, name: 'PlayStation 5' },
+                { path: 'Modelos3D/XboxSeriesS.glb', pos: { x: 8.5, y: 1.8, z: -7.1 }, scale: 0.5, name: 'Xbox Series S' },
+                { path: 'Modelos3D/NintendoSwitch.glb', pos: { x: 9.7, y: 1.8, z: -7.1 }, scale: 0.7, name: 'Nintendo Switch' },
+                { path: 'Modelos3D/ControlXbox.glb', pos: { x: 9.1, y: 1.3, z: -6.5 }, scale: 1.0, name: 'Control Xbox' },
+                { path: 'Modelos3D/Gamepad.glb', pos: { x: 8.5, y: 1.3, z: -6.5 }, scale: 0.8, name: 'Gamepad' },
+                { path: 'Modelos3D/xbox_controller.glb', pos: { x: 9.7, y: 1.3, z: -6.5 }, scale: 0.6, name: 'Xbox Controller' }
+            ];
+            
+            models.forEach((modelData, index) => {
+                loader.load(
+                    modelData.path,
+                    function (gltf) {
+                        const model = gltf.scene;
+                        
+                        // Configurar sombras
+                        model.traverse(function (child) {
+                            if (child instanceof THREE.Mesh) {
+                                child.castShadow = true;
+                                child.receiveShadow = true;
+                            }
+                        });
+                        
+                        // Posicionar modelo
+                        model.position.set(modelData.pos.x, modelData.pos.y, modelData.pos.z);
+                        model.scale.set(modelData.scale, modelData.scale, modelData.scale);
+                        model.rotation.y = Math.PI / 4; // Rotación de 45 grados
+                        
+                        // Agregar metadata
+                        model.userData = {
+                            name: modelData.name,
+                            description: `Modelo 3D Premium - ${modelData.name}`,
+                            isVRModel: true,
+                            targetScale: modelData.scale
+                        };
+                        
+                        // Animación de levitación suave
+                        model.userData.initialY = modelData.pos.y;
+                        model.userData.floatOffset = index * 0.5;
+                        
+                        // Visible desde el inicio
+                        model.visible = true;
+                        
+                        scene.add(model);
+                        objects.push(model);
+                        vrModels.push(model);
+                        
+                        console.log(`✅ Modelo VR cargado: ${modelData.name}`);
+                        document.getElementById('objCount').textContent = objects.length;
+                    },
+                    function (xhr) {
+                        console.log(`📦 ${modelData.name}: ${(xhr.loaded / xhr.total * 100).toFixed(0)}%`);
+                    },
+                    function (error) {
+                        console.error(`❌ Error cargando ${modelData.name}:`, error);
+                    }
+                );
+            });
+        }
+
+        // ========================================
+        // ACTUALIZAR ESTADO DE CARGA
+        // ========================================
+        function updateLoadingStatus(message, progress) {
+            const statusEl = document.getElementById('loadingStatus');
+            const progressEl = document.getElementById('loadingProgress');
+            
+            if (statusEl) statusEl.textContent = message;
+            if (progressEl) progressEl.textContent = progress + '%';
+            
+            console.log(`⏳ ${progress}% - ${message}`);
+        }
+
+        // ========================================
+        // CONTROLES TÁCTILES PARA MÓVIL
+        // ========================================
+        function initMobileControls() {
+            const joystickContainer = document.getElementById('joystickContainer');
+            const joystickStick = document.getElementById('joystickStick');
+            const joystickBase = document.getElementById('joystickBase');
+            const lookArea = document.getElementById('lookArea');
+
+            let joystickTouchId = null;
+            let lookTouchId = null;
+
+            // ========================================
+            // JOYSTICK VIRTUAL (Movimiento)
+            // ========================================
+            joystickContainer.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (joystickTouchId === null) {
+                    joystickTouchId = e.changedTouches[0].identifier;
+                    joystickActive = true;
+                    joystickBase.classList.add('touch-active');
+                    updateJoystick(e.changedTouches[0], joystickContainer, joystickStick);
+                }
+            }, { passive: false });
+
+            joystickContainer.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                for (let touch of e.changedTouches) {
+                    if (touch.identifier === joystickTouchId) {
+                        updateJoystick(touch, joystickContainer, joystickStick);
+                    }
+                }
+            }, { passive: false });
+
+            joystickContainer.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                for (let touch of e.changedTouches) {
+                    if (touch.identifier === joystickTouchId) {
+                        joystickTouchId = null;
+                        joystickActive = false;
+                        joystickVector = { x: 0, y: 0 };
+                        joystickStick.style.transform = 'translate(-50%, -50%)';
+                        joystickBase.classList.remove('touch-active');
+                        moveForward = false;
+                        moveBackward = false;
+                        moveLeft = false;
+                        moveRight = false;
+                    }
+                }
+            }, { passive: false });
+
+            // ========================================
+            // ÁREA DE MIRAR (Toda la pantalla mejorada)
+            // ========================================
+            lookArea.addEventListener('touchstart', (e) => {
+                // Solo activar si NO estás tocando el joystick o botones
+                const touch = e.touches[0];
+                const rect = joystickContainer.getBoundingClientRect();
+                const isJoystick = (
+                    touch.clientX >= rect.left && 
+                    touch.clientX <= rect.right &&
+                    touch.clientY >= rect.top && 
+                    touch.clientY <= rect.bottom
+                );
+
+                // Verificar si toca botones de acción
+                const actionBtnsRect = document.getElementById('actionButtons').getBoundingClientRect();
+                const isActionBtn = (
+                    touch.clientX >= actionBtnsRect.left && 
+                    touch.clientX <= actionBtnsRect.right &&
+                    touch.clientY >= actionBtnsRect.top && 
+                    touch.clientY <= actionBtnsRect.bottom
+                );
+
+                if (!isJoystick && !isActionBtn && lookTouchId === null) {
+                    e.preventDefault();
+                    lookTouchId = e.touches[0].identifier;
+                    touchLookActive = true;
+                    lastTouchLook = {
+                        x: e.touches[0].clientX,
+                        y: e.touches[0].clientY
+                    };
+                    
+                    // Efecto visual
+                    const indicator = document.getElementById('lookIndicator');
+                    indicator.style.transform = 'scale(1.2)';
+                    indicator.style.background = 'radial-gradient(circle, rgba(255, 0, 85, 0.6), rgba(255, 0, 85, 0.2))';
+                }
+            }, { passive: false });
+
+            lookArea.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                for (let i = 0; i < e.touches.length; i++) {
+                    const touch = e.touches[i];
+                    if (touch.identifier === lookTouchId) {
+                        const deltaX = touch.clientX - lastTouchLook.x;
+                        const deltaY = touch.clientY - lastTouchLook.y;
+                        
+                        // Sensibilidad ajustada
+                        lookVector.x = deltaX * 0.8;
+                        lookVector.y = deltaY * 0.8;
+                        
+                        lastTouchLook = {
+                            x: touch.clientX,
+                            y: touch.clientY
+                        };
+                        break;
+                    }
+                }
+            }, { passive: false });
+
+            lookArea.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    const touch = e.changedTouches[i];
+                    if (touch.identifier === lookTouchId) {
+                        lookTouchId = null;
+                        touchLookActive = false;
+                        lookVector = { x: 0, y: 0 };
+                        
+                        // Restaurar indicador
+                        const indicator = document.getElementById('lookIndicator');
+                        indicator.style.transform = 'scale(1)';
+                        indicator.style.background = 'radial-gradient(circle, rgba(255, 0, 85, 0.3), rgba(255, 0, 85, 0.05))';
+                        break;
+                    }
+                }
+            }, { passive: false });
+
+            // ========================================
+            // BOTONES DE ACCIÓN
+            // ========================================
+            const jumpBtn = document.getElementById('jumpBtn');
+            const sprintBtn = document.getElementById('sprintBtn');
+            const interactBtn = document.getElementById('interactBtn');
+            const crouchBtn = document.getElementById('crouchBtn');
+
+            // Botón Saltar
+            jumpBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (canJump) {
+                    velocity.y += 8;
+                    canJump = false;
+                }
+            });
+
+            // Botón Sprint (mantener presionado)
+            sprintBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                isRunning = true;
+            });
+            sprintBtn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                isRunning = false;
+            });
+
+            // Botón Interactuar
+            interactBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                checkInteraction();
+            });
+
+            // Botón Agacharse
+            crouchBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                isCrouching = !isCrouching;
+                crouchBtn.style.background = isCrouching ? 
+                    'radial-gradient(circle, rgba(255, 255, 0, 0.6), rgba(255, 255, 0, 0.3))' :
+                    'radial-gradient(circle, rgba(0, 255, 136, 0.3), rgba(0, 255, 136, 0.1))';
+            });
+        }
+
+        // ========================================
+        // ACTUALIZAR JOYSTICK
+        // ========================================
+        function updateJoystick(touch, container, stick) {
+            const rect = container.getBoundingClientRect();
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            let deltaX = touch.clientX - rect.left - centerX;
+            let deltaY = touch.clientY - rect.top - centerY;
+            
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const maxDistance = 45;
+            
+            if (distance > maxDistance) {
+                deltaX = (deltaX / distance) * maxDistance;
+                deltaY = (deltaY / distance) * maxDistance;
+            }
+            
+            stick.style.transform = `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px))`;
+            
+            // Normalizar valores para movimiento
+            joystickVector.x = deltaX / maxDistance;
+            joystickVector.y = deltaY / maxDistance;
+            
+            // Actualizar direcciones
+            moveForward = joystickVector.y < -0.3;
+            moveBackward = joystickVector.y > 0.3;
+            moveLeft = joystickVector.x < -0.3;
+            moveRight = joystickVector.x > 0.3;
+        }
+
+        // ========================================
+        // SISTEMA DE CIELO DINÁMICO
+        // ========================================
+        function updateSkyBasedOnTime() {
+            const now = new Date();
+            const hour = now.getHours();
+            const minutes = now.getMinutes();
+            const timeInHours = hour + minutes / 60;
+            
+            console.log(`🌍 Hora actual: ${hour}:${minutes.toString().padStart(2, '0')} (${timeInHours.toFixed(2)}h)`);
+            
+            // Configuraciones de cielo según la hora
+            let skyConfig;
+            let timeName;
+            
+            if (timeInHours >= 5 && timeInHours < 7) {
+                // AMANECER (5:00 - 7:00)
+                timeName = "🌅 Amanecer";
+                skyConfig = {
+                    skyTop: new THREE.Color(0xff6b35),      // Naranja rojizo
+                    skyBottom: new THREE.Color(0xffd93d),   // Amarillo dorado
+                    fogColor: new THREE.Color(0xffb88c),    // Naranja suave
+                    ambientColor: new THREE.Color(0xffddcc),
+                    ambientIntensity: 0.6,
+                    sunColor: new THREE.Color(0xff8844),
+                    sunIntensity: 0.8,
+                    sunPosition: { x: 50, y: 15, z: -50 },
+                    starsOpacity: 0.2,
+                    hemisphereTop: new THREE.Color(0xff9966),
+                    hemisphereBottom: new THREE.Color(0xaa7755)
+                };
+            } else if (timeInHours >= 7 && timeInHours < 17) {
+                // DÍA (7:00 - 17:00)
+                timeName = "☀️ Día";
+                skyConfig = {
+                    skyTop: new THREE.Color(0x87ceeb),      // Azul cielo
+                    skyBottom: new THREE.Color(0xe0f6ff),   // Azul claro
+                    fogColor: new THREE.Color(0xccddff),    // Azul muy claro
+                    ambientColor: new THREE.Color(0xffffff),
+                    ambientIntensity: 0.8,
+                    sunColor: new THREE.Color(0xffffcc),
+                    sunIntensity: 1.2,
+                    sunPosition: { x: 40, y: 50, z: -30 },
+                    starsOpacity: 0,
+                    hemisphereTop: new THREE.Color(0x87ceeb),
+                    hemisphereBottom: new THREE.Color(0xa0826d)
+                };
+            } else if (timeInHours >= 17 && timeInHours < 19) {
+                // ATARDECER (17:00 - 19:00)
+                timeName = "🌇 Atardecer";
+                skyConfig = {
+                    skyTop: new THREE.Color(0xff6b9d),      // Rosa oscuro
+                    skyBottom: new THREE.Color(0xff9a56),   // Naranja
+                    fogColor: new THREE.Color(0xffb3a7),    // Rosa suave
+                    ambientColor: new THREE.Color(0xffccaa),
+                    ambientIntensity: 0.5,
+                    sunColor: new THREE.Color(0xff6600),
+                    sunIntensity: 0.9,
+                    sunPosition: { x: -50, y: 10, z: -50 },
+                    starsOpacity: 0.3,
+                    hemisphereTop: new THREE.Color(0xff8866),
+                    hemisphereBottom: new THREE.Color(0x8b6644)
+                };
+            } else {
+                // NOCHE (19:00 - 5:00)
+                timeName = "🌙 Noche";
+                skyConfig = {
+                    skyTop: new THREE.Color(0x000428),      // Azul muy oscuro
+                    skyBottom: new THREE.Color(0x004e92),   // Azul medianoche
+                    fogColor: new THREE.Color(0x1a1a3e),    // Azul oscuro
+                    ambientColor: new THREE.Color(0x4466aa),
+                    ambientIntensity: 0.3,
+                    sunColor: new THREE.Color(0xaaccff),    // Luna azulada
+                    sunIntensity: 0.4,
+                    sunPosition: { x: -40, y: 40, z: 30 },
+                    starsOpacity: 1,
+                    hemisphereTop: new THREE.Color(0x001133),
+                    hemisphereBottom: new THREE.Color(0x332211)
+                };
+            }
+            
+            currentSkyConfig = skyConfig;
+            
+            // Aplicar configuración
+            applySkyConfig(skyConfig);
+            
+            console.log(`${timeName} - Cielo configurado`);
+            
+            // Mostrar notificación al usuario
+            if (document.getElementById('mobileStatus')) {
+                const status = document.getElementById('mobileStatus');
+                status.textContent = `${timeName} detectado`;
+                status.style.display = 'block';
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function applySkyConfig(config) {
+            // Gradiente de cielo
+            const canvas = document.createElement('canvas');
+            canvas.width = 2;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            
+            const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+            gradient.addColorStop(0, '#' + config.skyTop.getHexString());
+            gradient.addColorStop(1, '#' + config.skyBottom.getHexString());
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 2, 256);
+            
+            const texture = new THREE.CanvasTexture(canvas);
+            scene.background = texture;
+            
+            // Niebla
+            scene.fog = new THREE.Fog(config.fogColor, 0, 80);
+            
+            // Luces
+            ambientLight.color = config.ambientColor;
+            ambientLight.intensity = config.ambientIntensity;
+            
+            hemisphereLight.color = config.hemisphereTop;
+            hemisphereLight.groundColor = config.hemisphereBottom;
+            
+            directionalLight.color = config.sunColor;
+            directionalLight.intensity = config.sunIntensity;
+            directionalLight.position.set(
+                config.sunPosition.x,
+                config.sunPosition.y,
+                config.sunPosition.z
+            );
+            
+            // Estrellas
+            if (stars) {
+                stars.material.opacity = config.starsOpacity;
+            }
+            
+            // Sol/Luna
+            if (sunMoon) {
+                sunMoon.position.set(
+                    config.sunPosition.x,
+                    config.sunPosition.y,
+                    config.sunPosition.z
+                );
+                
+                // Cambiar color según sea sol o luna
+                if (config.starsOpacity > 0.5) {
+                    // Es noche - Luna
+                    sunMoon.material.color = new THREE.Color(0xccddff);
+                    sunMoon.material.emissive = new THREE.Color(0x6688aa);
+                    sunMoon.scale.set(0.8, 0.8, 0.8);
+                } else {
+                    // Es día - Sol
+                    sunMoon.material.color = new THREE.Color(0xffff99);
+                    sunMoon.material.emissive = new THREE.Color(0xffdd44);
+                    sunMoon.scale.set(1, 1, 1);
+                }
+            }
+        }
+
+        // Actualizar cielo cada 5 minutos
+        setInterval(() => {
+            updateSkyBasedOnTime();
+        }, 5 * 60 * 1000);
+
+        // ========================================
+        // GIROSCOPIO (Orientación del dispositivo)
+        // ========================================
+        window.toggleGyroscope = async function() {
+            const btn = document.getElementById('gyroToggle');
+            
+            if (!gyroActive) {
+                // Diagnóstico del problema
+                console.log('🔍 Diagnóstico de giroscopio:');
+                console.log('- Navegador:', navigator.userAgent);
+                console.log('- HTTPS:', window.location.protocol === 'https:');
+                console.log('- DeviceOrientationEvent disponible:', typeof DeviceOrientationEvent !== 'undefined');
+                console.log('- requestPermission disponible:', typeof DeviceOrientationEvent?.requestPermission === 'function');
+                
+                // Verificar si estamos en HTTPS o localhost
+                const isSecure = window.location.protocol === 'https:' || 
+                                window.location.hostname === 'localhost' ||
+                                window.location.hostname === '127.0.0.1';
+                
+                if (!isSecure) {
+                    alert('⚠️ PROBLEMA DETECTADO:\n\n' +
+                          '❌ El giroscopio requiere HTTPS o localhost\n' +
+                          '✅ Estás usando: ' + window.location.protocol + '\n\n' +
+                          '📝 SOLUCIONES:\n' +
+                          '1. Usa localhost en lugar de tu IP\n' +
+                          '2. Instala ngrok: ngrok http 80\n' +
+                          '3. Usa el control táctil (arrastra la pantalla)\n\n' +
+                          '💡 El control táctil funciona sin restricciones!');
+                    return;
+                }
+                
+                // Solicitar permisos en iOS 13+
+                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    try {
+                        console.log('📱 Solicitando permiso iOS...');
+                        const permission = await DeviceOrientationEvent.requestPermission();
+                        console.log('✅ Respuesta:', permission);
+                        
+                        if (permission === 'granted') {
+                            gyroPermission = true;
+                            activateGyroscope();
+                        } else {
+                            alert('⚠️ PERMISO DENEGADO (iOS)\n\n' +
+                                  '📝 Para habilitar el giroscopio:\n\n' +
+                                  '1️⃣ Ve a Ajustes de Safari\n' +
+                                  '2️⃣ Busca "Movimiento y orientación"\n' +
+                                  '3️⃣ Activa el acceso para este sitio\n\n' +
+                                  '💡 Mientras tanto, usa el control táctil:\n' +
+                                  '👆 Arrastra cualquier parte de la pantalla para mirar');
+                        }
+                    } catch (error) {
+                        console.error('❌ Error al solicitar permiso:', error);
+                        alert('⚠️ ERROR AL SOLICITAR PERMISO\n\n' +
+                              'Detalles: ' + error.message + '\n\n' +
+                              '📝 POSIBLES CAUSAS:\n' +
+                              '• No estás en HTTPS\n' +
+                              '• El navegador bloqueó la solicitud\n' +
+                              '• Safari en modo privado\n\n' +
+                              '💡 Usa el control táctil en su lugar');
+                    }
+                } else if (typeof DeviceOrientationEvent !== 'undefined') {
+                    // Android y navegadores modernos sin requestPermission
+                    console.log('📱 Android/Chrome detectado, activando directo...');
+                    
+                    // Verificar si el evento realmente funciona
+                    let testTimeout = setTimeout(() => {
+                        alert('⚠️ GIROSCOPIO NO RESPONDE\n\n' +
+                              '📝 POSIBLES CAUSAS:\n' +
+                              '• Tu dispositivo no tiene giroscopio\n' +
+                              '• El sensor está deshabilitado\n' +
+                              '• Necesitas usar HTTPS\n\n' +
+                              '💡 SOLUCIÓN:\n' +
+                              'Usa el control táctil (arrastra la pantalla)');
+                        deactivateGyroscope();
+                    }, 3000);
+                    
+                    // Listener de prueba
+                    const testHandler = (e) => {
+                        if (e.alpha !== null || e.beta !== null || e.gamma !== null) {
+                            clearTimeout(testTimeout);
+                            window.removeEventListener('deviceorientation', testHandler);
+                            console.log('✅ Giroscopio funcionando!');
+                        }
+                    };
+                    
+                    window.addEventListener('deviceorientation', testHandler);
+                    activateGyroscope();
+                } else {
+                    alert('❌ GIROSCOPIO NO SOPORTADO\n\n' +
+                          'Tu navegador no soporta DeviceOrientationEvent\n\n' +
+                          '📝 SOLUCIÓN:\n' +
+                          '• Usa Chrome, Safari o Firefox móvil\n' +
+                          '• Actualiza tu navegador\n' +
+                          '• Usa el control táctil (arrastra la pantalla)');
+                }
+            } else {
+                deactivateGyroscope();
+            }
+        }
+
+        function activateGyroscope() {
+            gyroActive = true;
+            const btn = document.getElementById('gyroToggle');
+            btn.textContent = '📱 Giroscopio: ACTIVO ✓';
+            btn.classList.add('active');
+            
+            // Calibrar posición inicial
+            initialAlpha = null;
+            initialBeta = null;
+            initialGamma = null;
+            
+            window.addEventListener('deviceorientation', handleOrientation);
+            
+            // Mostrar instrucciones
+            setTimeout(() => {
+                const indicator = document.getElementById('lookIndicator');
+                if (indicator) {
+                    indicator.innerHTML = '🔄<br><small>MUEVE<br>TELÉFONO</small>';
+                    indicator.style.fontSize = '16px';
+                }
+            }, 500);
+            
+            console.log('✅ Giroscopio activado');
+            console.log('💡 Mueve tu teléfono físicamente para mirar alrededor');
+        }
+
+        function deactivateGyroscope() {
+            gyroActive = false;
+            const btn = document.getElementById('gyroToggle');
+            btn.textContent = '📱 Activar Giroscopio';
+            btn.classList.remove('active');
+            
+            window.removeEventListener('deviceorientation', handleOrientation);
+            
+            // Restaurar indicador
+            const indicator = document.getElementById('lookIndicator');
+            if (indicator) {
+                indicator.innerHTML = '👁️';
+                indicator.style.fontSize = '20px';
+            }
+            
+            console.log('❌ Giroscopio desactivado');
+            console.log('💡 Usa el control táctil: arrastra la pantalla para mirar');
+        }
+
+        function handleOrientation(event) {
+            if (!gyroActive) return;
+            
+            const alpha = event.alpha; // Rotación Z (0-360)
+            const beta = event.beta;   // Rotación X (-180 a 180)
+            const gamma = event.gamma; // Rotación Y (-90 a 90)
+            
+            // Debug: mostrar valores
+            if (frameCount % 60 === 0) {
+                console.log('📐 Giroscopio:', {
+                    alpha: alpha?.toFixed(1),
+                    beta: beta?.toFixed(1),
+                    gamma: gamma?.toFixed(1)
+                });
+            }
+            
+            // Verificar si los valores son nulos (sensor no funciona)
+            if (alpha === null && beta === null && gamma === null) {
+                console.warn('⚠️ Sensor no responde - valores nulos');
+                return;
+            }
+            
+            // Calibración inicial
+            if (initialAlpha === null) {
+                initialAlpha = alpha;
+                initialBeta = beta;
+                initialGamma = gamma;
+                console.log('🎯 Giroscopio calibrado');
+                return;
+            }
+            
+            // Calcular deltas
+            let deltaAlpha = alpha - initialAlpha;
+            let deltaBeta = beta - initialBeta;
+            
+            // Normalizar alpha (0-360 wrap)
+            if (deltaAlpha > 180) deltaAlpha -= 360;
+            if (deltaAlpha < -180) deltaAlpha += 360;
+            
+            // Aplicar rotación a la cámara con suavizado
+            const sensitivity = 0.003;
+            const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+            euler.setFromQuaternion(camera.quaternion);
+            
+            // Rotación horizontal (girar izquierda/derecha)
+            euler.y -= deltaAlpha * sensitivity;
+            
+            // Rotación vertical (mirar arriba/abajo)
+            euler.x += deltaBeta * sensitivity * 0.5;
+            
+            // Limitar rotación vertical
+            euler.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, euler.x));
+            
+            camera.quaternion.setFromEuler(euler);
+            
+            // Actualizar referencia
+            initialAlpha = alpha;
+            initialBeta = beta;
+        }
+
+        // ========================================
+        // INTERACCIÓN CON OBJETOS
+        // ========================================
+        function checkInteraction() {
+            const raycaster = new THREE.Raycaster();
+            raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+            const intersects = raycaster.intersectObjects(objects);
+
+            if (intersects.length > 0) {
+                const obj = intersects[0].object;
+                showObjectInfo(obj.userData.name, obj.userData.description);
+            }
+        }
+
+        function showObjectInfo(name, desc) {
+            document.getElementById('objTitle').textContent = name;
+            document.getElementById('objDesc').textContent = desc;
+            document.getElementById('objectInfo').style.display = 'block';
+        }
+
+        window.closeObjectInfo = function() {
+            document.getElementById('objectInfo').style.display = 'none';
+        }
+
+        // ========================================
+        // CONTROL DEL PANEL VR
+        // ========================================
+        window.toggleVRInfo = function() {
+            const vrInfo = document.getElementById('vrInfo');
+            const vrButton = document.getElementById('vrButton');
+            
+            if (vrInfo.style.display === 'none' || vrInfo.style.display === '') {
+                vrInfo.style.display = 'block';
+                vrButton.classList.add('active');
+                vrMode = true;
+                console.log('🥽 Panel de información VR mostrado');
+            }
+        }
+
+        window.closeVRInfo = function() {
+            document.getElementById('vrInfo').style.display = 'none';
+            document.getElementById('vrButton').classList.remove('active');
+        }
+
+        // ========================================
+        // RESIZE
+        // ========================================
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // ========================================
+        // MINIMAPA
+        // ========================================
+        function updateMinimap() {
+            const canvas = document.getElementById('minimap');
+            const ctx = canvas.getContext('2d');
+            const scale = 3;
+
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 200, 200);
+
+            // Dibujar grid
+            ctx.strokeStyle = '#00ff8844';
+            for (let i = 0; i < 200; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, 200);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(200, i);
+                ctx.stroke();
+            }
+
+            // Dibujar objetos
+            objects.forEach(obj => {
+                const x = 100 + obj.position.x * scale;
+                const z = 100 + obj.position.z * scale;
+                ctx.fillStyle = '#ff0055';
+                ctx.beginPath();
+                ctx.arc(x, z, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Dibujar jugador
+            const px = 100 + camera.position.x * scale;
+            const pz = 100 + camera.position.z * scale;
+            ctx.fillStyle = '#00ff88';
+            ctx.beginPath();
+            ctx.arc(px, pz, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Dirección
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(px, pz);
+            const angle = Math.atan2(direction.x, direction.z);
+            ctx.lineTo(px + Math.sin(angle) * 15, pz + Math.cos(angle) * 15);
+            ctx.stroke();
+        }
+
+        // ========================================
+        // DETECCIÓN DE COLISIONES
+        // ========================================
+        function checkCollision(newPosition) {
+            // ZONA DE PUERTA (sin colisión)
+            // X: 5.5 a 6.3, Y: cualquiera, Z: -1.4
+            const isInDoorZone = (
+                newPosition.x >= 5.5 && newPosition.x <= 6.3 &&
+                newPosition.z >= -1.4 && newPosition.z <= -1.4 + 0.5 // Un poco de profundidad
+            );
+            
+            if (isInDoorZone) {
+                console.log('🚪 Jugador en zona de puerta - Sin colisión');
+                return false; // Permitir pasar por la puerta
+            }
+            
+            // Crear raycasters en 8 direcciones alrededor del jugador
+            const directions = [
+                new THREE.Vector3(1, 0, 0),   // Derecha
+                new THREE.Vector3(-1, 0, 0),  // Izquierda
+                new THREE.Vector3(0, 0, 1),   // Adelante
+                new THREE.Vector3(0, 0, -1),  // Atrás
+                new THREE.Vector3(1, 0, 1).normalize(),   // Diagonal
+                new THREE.Vector3(-1, 0, 1).normalize(),  // Diagonal
+                new THREE.Vector3(1, 0, -1).normalize(),  // Diagonal
+                new THREE.Vector3(-1, 0, -1).normalize()  // Diagonal
+            ];
+
+            const playerRadius = 0.5; // Radio de colisión del jugador
+            
+            for (let i = 0; i < directions.length; i++) {
+                const raycaster = new THREE.Raycaster(newPosition, directions[i], 0, playerRadius);
+                const intersections = raycaster.intersectObjects(collisionObjects, true);
+                
+                if (intersections.length > 0) {
+                    return true; // Hay colisión
+                }
+            }
+            
+            return false; // No hay colisión
+        }
+
+        // ========================================
+        // ANIMACIÓN
+        // ========================================
+        let frameCount = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = performance.now();
+            const delta = (time - prevTime) / 1000;
+
+            // ========================================
+            // APLICAR CONTROLES DE MIRAR (MÓVIL)
+            // ========================================
+            if (isMobile && touchLookActive && controls.isLocked && !gyroActive) {
+                const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+                euler.setFromQuaternion(camera.quaternion);
+                
+                // Sensibilidad mejorada
+                euler.y -= lookVector.x * 0.003;
+                euler.x -= lookVector.y * 0.003;
+                
+                // Limitar rotación vertical
+                euler.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, euler.x));
+                
+                camera.quaternion.setFromEuler(euler);
+                
+                // Decay del movimiento (más suave)
+                lookVector.x *= 0.85;
+                lookVector.y *= 0.85;
+            }
+
+            if (controls.isLocked || (isMobile && joystickActive)) {
+                // Movimiento
+                velocity.x -= velocity.x * 10.0 * delta;
+                velocity.z -= velocity.z * 10.0 * delta;
+                velocity.y -= 9.8 * 5.0 * delta; // Gravedad
+
+                direction.z = Number(moveForward) - Number(moveBackward);
+                direction.x = Number(moveRight) - Number(moveLeft);
+                direction.normalize();
+
+                const speed = isRunning ? 30.0 : 20.0; // Velocidad aumentada (antes: 15.0 : 8.0)
+
+                if (moveForward || moveBackward) velocity.z -= direction.z * speed * delta;
+                if (moveLeft || moveRight) velocity.x -= direction.x * speed * delta;
+
+                // Guardar posición actual antes de mover
+                const currentPos = controls.getObject().position.clone();
+                
+                // Aplicar movimiento temporalmente
+                controls.moveRight(-velocity.x * delta);
+                controls.moveForward(-velocity.z * delta);
+                
+                // Verificar colisión en la nueva posición
+                const newPos = controls.getObject().position.clone();
+                if (checkCollision(newPos)) {
+                    // Si hay colisión, regresar a la posición anterior
+                    controls.getObject().position.copy(currentPos);
+                    velocity.x = 0;
+                    velocity.z = 0;
+                }
+
+                controls.getObject().position.y += velocity.y * delta;
+
+                // Colisión con suelo
+                if (controls.getObject().position.y < (isCrouching ? 1.2 : 1.8)) {
+                    velocity.y = 0;
+                    controls.getObject().position.y = isCrouching ? 1.2 : 1.8;
+                    canJump = true;
+                }
+
+                // Actualizar HUD
+                const pos = controls.getObject().position;
+                document.getElementById('posInfo').textContent = 
+                    `${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}, ${pos.z.toFixed(1)}`;
+                document.getElementById('speedInfo').textContent = 
+                    Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z).toFixed(1);
+                
+                // Contar objetos cercanos
+                let nearCount = 0;
+                objects.forEach(obj => {
+                    if (obj.position.distanceTo(pos) < 5) nearCount++;
+                });
+                document.getElementById('nearObjects').textContent = nearCount;
+
+                // Distancia recorrida
+                const dist = Math.sqrt(pos.x * pos.x + pos.z * pos.z);
+                document.getElementById('distance').textContent = dist.toFixed(1);
+
+                updateMinimap();
+            }
+
+            // Animar modelos VR (levitación suave) - SIEMPRE ACTIVO
+            if (vrModels.length > 0) {
+                const time = Date.now() * 0.001;
+                vrModels.forEach((model, index) => {
+                    if (model.userData.initialY !== undefined) {
+                        const offset = model.userData.floatOffset || 0;
+                        model.position.y = model.userData.initialY + Math.sin(time + offset) * 0.1;
+                        model.rotation.y += 0.005; // Rotación lenta
+                    }
+                });
+            }
+
+            // Animar sol/luna (movimiento lento)
+            if (sunMoon && frameCount % 2 === 0) {
+                const time = Date.now() * 0.0001;
+                sunMoon.position.y += Math.sin(time) * 0.02;
+            }
+
+            // FPS
+            frameCount++;
+            if (frameCount % 60 === 0) {
+                document.getElementById('fps').textContent = Math.round(1 / delta);
+            }
+
+            prevTime = time;
+            renderer.render(scene, camera);
+        }
+
+        // ========================================
+        // INICIAR
+        // ========================================
+        console.log('%c🎮 INICIANDO MOTOR THREE.JS', 'font-size: 20px; color: #00ff88; font-weight: bold;');
+        console.time('⏱️ Tiempo de carga total');
+        
+        init();
+        animate();
+        
+        console.timeEnd('⏱️ Tiempo de carga total');
+    </script>
+</body>
+</html>

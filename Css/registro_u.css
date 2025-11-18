@@ -1,0 +1,328 @@
+/* Variables de colores y estilos */
+:root {
+    --color-fondo-principal: #fff; /* Fondo blanco */
+    --color-fondo-blanco: #fff; /* Fondo blanco */
+    --color-acento: #7495dd;  /* Color más vibrante */
+    --color-acento-hover: #5955DD;  /* Color más oscuro al pasar el cursor */
+    --color-texto: #333; /* Color de texto oscuro */
+    --color-blanco: #fff;
+    --color-link: #5955DD;
+    --color-fondo-bienvenida: linear-gradient(45deg, #5955DD, #3ca0ec); /* Fondo con gradiente */
+    --radio-borde: 12px;
+    --tamano-texto-titulo: 28px;
+    --tamano-texto-subtitulo: 40px;
+    --tamano-texto-bienvenida: 30px;
+    --fuente-gamer: 'Press Start 2P', cursive; /* Fuente de estilo gamer */
+}
+
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Roboto', sans-serif;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-fondo-principal);
+    margin: 0;
+    overflow: hidden;
+}
+
+/* Contenedor de pantalla completa */
+.container {
+    width: 100%; /* El contenedor ahora ocupa todo el ancho */
+    height: 100vh;  /* Asegura que ocupe toda la altura de la ventana */
+    display: flex;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); /* Sombra sutil alrededor */
+}
+
+/* Sección Izquierda (Formulario) */
+.form-section {
+    width: 100%; /* Asegura que ocupe todo el ancho */
+    height: 100%; /* Asegura que ocupe toda la altura */
+    background-color: var(--color-fondo-blanco);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px; /* Bordes redondeados */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra suave para el formulario */
+}
+
+.form-section h2 {
+    margin-bottom: 20px;
+    font-size: var(--tamano-texto-titulo);
+    font-weight: bold;
+    color: var(--color-texto);
+    font-family: var(--fuente-gamer);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.form-section label {
+    width: 100%;
+    font-size: 14px;
+    margin: 10px 0 5px;
+    color: var(--color-texto);
+}
+
+.form-section input {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    border-radius: var(--radio-borde);
+    border: 1px solid #ddd;
+    background-color: #f4f4f4;
+    color: #333;
+    margin-bottom: 15px;
+    transition: background-color 0.3s ease, border 0.3s ease;
+}
+
+.form-section input:focus {
+    background-color: #e0e0e0;
+    border-color: var(--color-acento);
+}
+
+.form-section button {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    border: none;
+    border-radius: var(--radio-borde);
+    color: var(--color-blanco);
+    background-color: var(--color-acento);
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.form-section button:hover {
+    background-color: var(--color-acento-hover);
+}
+
+.form-section a {
+    font-size: 14px;
+    color: var(--color-link);
+    text-decoration: none;
+    margin-top: 10px;
+    transition: color 0.3s ease;
+}
+
+.form-section a:hover {
+    color: var(--color-acento);
+}
+
+/* Botón de iniciar sesión en el lado izquierdo */
+.login-button {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    border: none;
+    border-radius: var(--radio-borde);
+    color: var(--color-blanco);
+    background-color: rgb(76, 175, 80); /* Verde tipo gamer */
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background-color 0.3s ease;
+}
+
+.login-button:hover {
+    background-color: rgb(66, 145, 70); /* Verde más oscuro para hover */
+}
+
+/* Sección Derecha (Bienvenida) */
+.welcome-section {
+    width: 50%; /* Asegura que ocupe la mitad del ancho */
+    background: var(--color-fondo-bienvenida);
+    color: var(--color-blanco);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    height: 100vh;  /* Ocupa toda la altura de la ventana */
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2); /* Sombra en la sección de bienvenida */
+}
+
+.welcome-section h1 {
+    font-size: var(--tamano-texto-subtitulo);
+    font-weight: bold;
+    margin-bottom: 10px;
+    font-family: var(--fuente-gamer);
+}
+
+.welcome-section h2 {
+    font-size: var(--tamano-texto-bienvenida);
+    margin-bottom: 40px;
+}
+
+.pipe-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding-top: 20px;
+}
+
+.pipe-icon img {
+    width: 250px; /* Ajuste de tamaño para mejor visualización */
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+
+
+/* Estilos para el modal */
+.modal {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    z-index: 1050;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* Fondo oscuro semi-transparente */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+}
+
+/* Cuando el modal está activo */
+.modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Contenedor del modal */
+.modal-dialog {
+    background: var(--color-fondo-blanco);
+    width: 90%;
+    max-width: 400px;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transform: translateY(-50px);
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Cuando el modal está activo */
+.modal.show .modal-dialog {
+    transform: translateY(0);
+}
+
+/* Encabezado del modal */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: bold;
+    border-bottom: 2px solid var(--color-acento);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+/* Contenido del modal */
+.modal-body {
+    font-size: 16px;
+    color: var(--color-texto);
+    text-align: center;
+    padding: 10px;
+}
+
+/* Botón de cierre */
+.modal-footer {
+    display: flex;
+    justify-content: center;
+    padding-top: 10px;
+}
+
+.close-btn {
+    background: var(--color-acento);
+    color: var(--color-blanco);
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.close-btn:hover {
+    background: var(--color-acento-hover);
+}
+
+/* Adaptación para móviles */
+@media (max-width: 480px) {
+    .modal-dialog {
+        width: 95%;
+    }
+}
+
+
+/* Media Query para pantallas con un ancho máximo de 780px */
+@media (max-width: 780px) {
+    /* Contenedor de pantalla completa: cambian las proporciones */
+    .container {
+        flex-direction: column;
+        height: 100%;
+    }
+
+    /* Sección izquierda (Formulario) */
+    .form-section {
+        width: 100%; /* Asegura que ocupe el 100% del ancho */
+        height: 100%; /* Ocupa toda la altura de la ventana */
+        padding: 20px;
+    }
+
+    /* Sección derecha (Bienvenida) */
+    .welcome-section {
+        display: none; /* La sección de bienvenida permanece oculta */
+    }
+
+    /* Mover el botón de registro debajo del botón de inicio de sesión */
+    .form-section button {
+        margin-bottom: 10px; /* Separar un poco los botones */
+    }
+
+    .form-section a {
+        margin-top: 10px;
+        display: block;
+        text-align: center;
+    }
+
+    .form-section a button {
+        width: 100%; /* El botón de registro también debe ocupar todo el ancho */
+        margin-top: 10px; /* Separar un poco el botón del resto */
+    }
+
+    .pipe-icon img {
+        width: 200px; /* Ajustar el tamaño de la imagen */
+    }
+}
+
+/* Modal de pantalla completa */
+.modal-fullscreen .modal-dialog {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+/* Modal body */
+.modal-body {
+    height: calc(100% - 60px); /* Restar el espacio de la cabecera y pie del modal */
+    overflow-y: auto;
+}
